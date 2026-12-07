@@ -137,6 +137,33 @@ The table below lists published figures from other open-source post-quantum sign
 
 Lattice and stateless hash-based schemes are many-time. WOTS+ is one-time, and we pay for that with state, namely the key index and the forced rotation. That is a real design cost, not a free win.
 
+## Closest related design: glaux
+
+The nearest recent design we know of is glaux (bernalli), discussed on this forum as *"A standalone SLH-DSA verifier and a dormant post-quantum reserve for Ethereum accounts"*. Both designs keep classical signing cheap and hold a hash-based key in reserve that permanently switches the account at the same address. They make different trade-offs:
+
+| | glaux v0.1.1 | Quellkey v1 |
+|---|---|---|
+| Reserve scheme | SLH-DSA-SHA2-128s (FIPS 205), stateless | WOTS+ w=16 on keccak256, one-time, self-rotating |
+| Signature size | 7,856 bytes | 2,144 bytes (2,176 with the next-key hash) |
+| Verify cost | ≥812k gas per `verifyPure` (their figure) | ~99k median |
+| ERC-4337 after the switch | Above the userOp size and verification-gas limits; uses a native entry path | Fits: ~242k gas end to end through EntryPoint v0.7 |
+| Who triggers the switch | The user, per network (no canary) | The owner at any time, or anyone once the onchain Alarm trips; keepers flip in batches |
+| Reserve control before the switch | With ≥2 reserve keys, classical keys cannot replace them | The ECDSA owner can replace the backup key |
+| Keys needed to switch | Two distinct reserve keys | The account's single backup key chain |
+| Deployment | Local test bench only | Mainnet on one chain |
+| Audit | None yet | None yet |
+
+Where glaux is stronger:
+- A stateless scheme has no index to manage, so a restored seed cannot be burned by signing twice.
+- A classical-key compromise before the switch cannot rewrite the reserve. This is our limitation 2 below.
+- A 2-of-n reserve survives the loss of a key.
+
+Where Quellkey is stronger:
+- A one-time scheme keeps post-switch transactions small enough for the ERC-4337 path.
+- The switch can happen for every enrolled account on the chain without each user having to act, which narrows the window between a public break and the flip.
+
+The two designs could also be combined: an alarm-triggered, keeper-driven flip in front of a stateless or 2-of-n reserve. Making the backup key immune to the classical owner, as glaux does, is the change we'd most like to bring into a v2.
+
 ## Limitations
 
 These are the things we'd most like people to poke at:
