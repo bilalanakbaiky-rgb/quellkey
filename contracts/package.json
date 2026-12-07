@@ -16,7 +16,8 @@
     "keeper:local": "hardhat run scripts/keeper.js --network local",
     "keeper:testnet": "hardhat run scripts/keeper.js --network testnet",
     "keeper:mainnet": "hardhat run scripts/keeper.js --network mainnet",
-    "smoke:local": "hardhat run scripts/smoke.js --network local"
+    "smoke:local": "hardhat run scripts/smoke.js --network local",
+    "bench": "hardhat run scripts/bench.js && node scripts/bench-entrypoint.js"
   },
   "devDependencies": {
     "@account-abstraction/contracts": "0.7.0",

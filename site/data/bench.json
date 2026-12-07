@@ -1,0 +1,94 @@
+{
+  "generatedAt": "2026-12-07T17:16:48.611Z",
+  "network": "hardhat (local EVM, cancun)",
+  "compiler": "solc 0.8.24, optimizer 200, viaIR",
+  "samples": 300,
+  "rows": {
+    "wotsVerify": {
+      "n": 300,
+      "min": 84042,
+      "median": 98637,
+      "p95": 106977,
+      "max": 113232,
+      "mean": 98199,
+      "worstCase": 165357,
+      "bestCase": 34002,
+      "what": "WOTSPlus.verify on a random 32-byte message (library call only)"
+    },
+    "registryCommit": {
+      "gas": 96191,
+      "what": "Registry.commit from a plain wallet (first commitment)"
+    },
+    "registryRotate": {
+      "gas": 39758,
+      "what": "Registry.rotate (replace the latest key hash, history kept)"
+    },
+    "vaultInstall": {
+      "gas": 174485,
+      "what": "installModule(VaultValidator) on a minimal ERC-7579 account, incl. Registry.commitFor"
+    },
+    "ecdsaValidate": {
+      "gas": 40760,
+      "what": "validateUserOp before the flip (ECDSA, EIP-191), tx total incl. 21k base"
+    },
+    "flipSelf": {
+      "gas": 34774,
+      "what": "flip() called by the account itself"
+    },
+    "wotsValidate": {
+      "n": 40,
+      "min": 163006,
+      "median": 173515,
+      "p95": 183940,
+      "max": 185929,
+      "mean": 174291,
+      "what": "validateUserOp after the flip (2,176-byte WOTS+ signature, key rotation), tx total incl. 21k base + calldata"
+    },
+    "flipForMany": {
+      "batches": {
+        "1": {
+          "total": 37231,
+          "perAccount": 37231
+        },
+        "10": {
+          "total": 123853,
+          "perAccount": 12385
+        },
+        "70": {
+          "total": 701365,
+          "perAccount": 10020
+        }
+      },
+      "what": "flipForMany(accounts) by any keeper after the trip"
+    },
+    "alarmCommitClaim": {
+      "gas": 46163,
+      "what": "Alarm.commitClaim"
+    },
+    "alarmReveal": {
+      "byCurve": {
+        "secp160r1": 367609,
+        "secp192r1": 393412,
+        "secp224r1": 451702
+      },
+      "what": "Alarm.revealClaim: onchain k\u00b7G check, payout, trip at the threshold"
+    },
+    "signerMs": {
+      "keygen": 25.29,
+      "signUserOp": 34.49,
+      "what": "JS signer (lib/wots.js), milliseconds per call on the machine that ran this"
+    },
+    "sizes": {
+      "wotsSignature": 2144,
+      "flippedUserOpSignature": 2176,
+      "ecdsaSignature": 65,
+      "chains": 67,
+      "hashesPerKeygen": 1005
+    }
+  },
+  "entryPoint": {
+    "deployAndSetKey": 432390,
+    "flippedUserOp": 241977,
+    "what": "actualGasUsed of full userOps through EntryPoint v0.7 with the ERC-7579 reference account (test/compat.test.js)"
+  }
+}

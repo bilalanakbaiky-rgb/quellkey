@@ -1,0 +1,11 @@
+{
+  "name": "@quellkey/keeper",
+  "version": "0.1.0",
+  "description": "Permissionless Quellkey keeper: flips every vault account once the Alarm trips. Unaudited.",
+  "license": "MIT",
+  "main": "keeper.js",
+  "bin": { "quellkey-keeper": "keeper.js" },
+  "scripts": { "start": "node keeper.js", "dry": "node -e \"process.env.DRY_RUN='1';process.env.ONCE='1';require('./keeper.js')\"" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ethers": "^6.13.0" }
+}

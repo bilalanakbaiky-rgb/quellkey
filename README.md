@@ -30,6 +30,7 @@ Testnet (46630) deployments: [contracts/deployments/46630.json](contracts/deploy
 |---|---|
 | [`contracts/`](contracts) | Solidity (`Alarm`, `Registry`, `VaultValidator`, libraries `WOTSPlus`, `ShortWeierstrass`), Hardhat tests, deploy / verify / keeper scripts, deployment records |
 | [`signer/`](signer) | Standalone WOTS+ signer and CLI (Node), plus published test vectors checked against the Solidity verifier |
+| [`keeper/`](keeper) | Standalone, permissionless keeper (ethers only, Dockerfile): flips every vault account once the Alarm trips |
 | [`site/`](site) | The static site and app served at quellkey.xyz (plain HTML + ES modules, ethers v6) |
 | [`worker/`](worker) | The Cloudflare Worker that serves the site and relays RPC calls (`/rpc/mainnet`) with a short edge cache |
 
@@ -59,18 +60,23 @@ The vectors in [`signer/vectors.json`](signer/vectors.json) use public test seed
 
 WOTS+ with w = 16 and n = 32 bytes: 64 message chains plus 3 checksum chains, 15 steps each, all keccak256. Every key lives in a domain `tweak = keccak256(chainId ‖ verifier ‖ account ‖ keyIndex)`, so the same seed on another chain, vault or account gives unrelated keys. A signature is 2,144 bytes; after the flip a userOp signature is 2,176 bytes (`nextPkHash ‖ WOTS(keccak256(userOpHash ‖ nextPkHash))`), so every signature names the next key and the vault rotates to it. Details: https://quellkey.xyz/docs#scheme
 
-## Gas (measured)
+## Gas
+
+Every operation is measured and published at **https://quellkey.xyz/benchmarks** (raw: [contracts/bench/bench.json](contracts/bench/bench.json)). Headline numbers:
 
 | What | Gas |
 |---|---|
-| WOTS+ verify | ~85k – 165k |
-| Flipped `validateUserOp` (tx total, test run) | ~178k |
-| Full flipped userOp | ~240k – 250k |
-| Deploy an account and set its key | ~430k |
+| Commit a backup key (`Registry.commit`) | ~96k |
+| WOTS+ verify, median over 300 random messages | ~99k (84k–113k) |
+| Full flipped userOp through EntryPoint v0.7 | ~242k |
+| Deploy an account and set its key (EntryPoint v0.7) | ~432k |
+| Keeper `flipForMany`, per account in a batch of 70 | ~10k |
+
+Reproduce: `cd contracts && npm ci && npm run bench`.
 
 ## Run a keeper
 
-Flipping is permissionless once the alarm has tripped: anyone can call `flipForMany`. `contracts/scripts/keeper.js` watches the Alarm and flips every installed account in batches (optional Telegram alerts). See the header of that file and the "Keeper" section of [MAINNET.md](contracts/MAINNET.md).
+Flipping is permissionless once the alarm has tripped, and more independent keepers make the window between trip and flip shorter. [`keeper/`](keeper) is a standalone keeper (ethers only, Dockerfile included): set a fresh gas wallet in `.env` and run `node keeper.js`. See [keeper/README.md](keeper/README.md).
 
 ## Known limits
 

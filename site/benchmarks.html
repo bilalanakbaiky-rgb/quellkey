@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quellkey gas benchmarks</title>
+<meta name="description" content="Measured gas for every Quellkey operation: WOTS+ verify, commit, vault install, flipped userOps through EntryPoint v0.7, keeper batches and alarm claims. Reproducible with one command.">
+<meta name="theme-color" content="#eceef0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://quellkey.xyz/benchmarks.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quellkey">
+<meta property="og:url" content="https://quellkey.xyz/benchmarks.html">
+<meta property="og:title" content="Quellkey gas benchmarks">
+<meta property="og:description" content="Measured gas for every Quellkey operation: WOTS+ verify, commit, vault install, flipped userOps through EntryPoint v0.7, keeper batches and alarm claims. Reproducible with one command.">
+<meta property="og:image" content="https://quellkey.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quellkey gas benchmarks">
+<meta name="twitter:description" content="Measured gas for every Quellkey operation: WOTS+ verify, commit, vault install, flipped userOps through EntryPoint v0.7, keeper batches and alarm claims. Reproducible with one command.">
+<meta name="twitter:image" content="https://quellkey.xyz/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.nav .links{gap:24px}
+.links a[aria-current]{color:var(--ink);font-weight:500}
+footer .cols a:hover{color:var(--ink)}
+@media (max-width:1080px){.nav .links{display:none}}
+@media (max-width:560px){:root{--gut:20px}.nav .wrap{gap:12px}.nav .soc{display:none}}
+.bm{padding:136px 0 32px}
+.bm h1{font-weight:600;font-size:clamp(38px,5.4vw,68px);line-height:1.02;letter-spacing:-.045em;margin-top:20px;max-width:900px}
+.bm h1 span{color:var(--ink-3)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
+.kpi{padding:22px}
+.kpi .k{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.kpi .v{font-weight:600;font-size:34px;letter-spacing:-.03em;margin-top:12px}
+.kpi .v small{font-size:14px;color:var(--ink-3);font-weight:500;margin-left:4px}
+.kpi p{color:var(--ink-2);font-size:13.5px;margin-top:6px;line-height:1.5}
+.sec{margin-top:72px}
+.sec h2{font-weight:600;font-size:30px;letter-spacing:-.035em}
+.sec>p{color:var(--ink-2);margin-top:10px;max-width:760px;line-height:1.65}
+.sec>p a,.note a{color:var(--em-d);border-bottom:1px solid var(--em-l)}
+.tw{margin-top:22px;padding:6px 0;overflow-x:auto}
+.tw table{width:100%;border-collapse:collapse;font-size:14.5px}
+.tw th{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:14px 20px;border-bottom:1px solid var(--line-2)}
+.tw td{padding:13px 20px;border-bottom:1px solid var(--line-2);vertical-align:top;line-height:1.5}
+.tw tr:last-child td{border-bottom:0}
+.tw td.n{font:600 15px var(--mono);text-align:right;white-space:nowrap;color:var(--ink)}
+.tw th.n{text-align:right}
+.tw td.m{font:500 12.5px/1.5 var(--mono);color:var(--ink-2)}
+.tw td.m a{color:var(--em-d)}
+.grp{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--em-d);background:var(--em-l);border-radius:99px;padding:6px 8px;white-space:nowrap}
+.tw tr.me td{background:rgba(16,185,129,.06)}
+.note{margin-top:14px;color:var(--ink-3);font-size:13.5px;line-height:1.6;max-width:860px}
+.run{margin-top:22px;padding:22px 24px}
+.run pre{font:500 13px/1.7 var(--mono);white-space:pre-wrap;color:var(--ink)}
+.run .c{color:var(--ink-3)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1080px){.bm{padding-top:150px}}
+@media (max-width:520px){.kpis{grid-template-columns:1fr}.tw td,.tw th{padding:11px 14px}}
+</style>
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk0b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk0c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk0b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk0b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk0b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk0b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk0b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk0b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk0b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk0b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk0b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk0b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk0b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk0b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk0b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk0c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk0c)"/></svg>Quellkey</a>
+    <nav class="links" aria-label="Main"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a></nav>
+    <div class="right">
+      <a class="soc" href="https://x.com/Quellkey" target="_blank" rel="noopener" aria-label="Quellkey on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z"/></svg></a><a class="soc" href="https://t.me/quellkey" target="_blank" rel="noopener" aria-label="Quellkey on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a><a class="btn btn-ink" href="app.html">Launch app</a>  <details class="mmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></summary><div class="mmenu-list"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a><span class="sep"></span><div class="soc2"><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a><a href="https://github.com/bilalanakbaiky-rgb/quellkey" target="_blank" rel="noopener">GitHub</a></div></div></details><script>document.addEventListener("click",function(e){document.querySelectorAll("details.mmenu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+    </div>
+  </div>
+</header>
+<main class="bm">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Benchmarks</span>
+    <h1>Every operation, measured. <span>Run it yourself in one command.</span></h1>
+    <p class="lead">Gas for each Quellkey operation, from the same contracts and compiler settings as mainnet. Measured 2026-12-07 on the Hardhat EVM; the two EntryPoint rows are full userOps through the real ERC-4337 EntryPoint v0.7.</p>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="k">Commit a key</div><div class="v">96,191<small>gas</small></div><p>One transaction from any wallet.</p></div>
+      <div class="card kpi"><div class="k">WOTS+ verify</div><div class="v">98,637<small>median</small></div><p>84,042–113,232 over 300 random messages.</p></div>
+      <div class="card kpi"><div class="k">Flipped userOp</div><div class="v">241,977<small>gas</small></div><p>Full op through EntryPoint v0.7, after the flip.</p></div>
+      <div class="card kpi"><div class="k">Keeper flip</div><div class="v">10,020<small>/ account</small></div><p>flipForMany in a batch of 70.</p></div>
+    </div>
+
+    <section class="sec">
+      <h2>All operations</h2>
+      <p>"tx total" rows include the 21,000 base cost and calldata; library rows are measured with <code>gasleft()</code> around the call. Alarm claims use full-size keys, so the onchain k·G costs what a real claim would.</p>
+      <div class="card tw"><table>
+        <thead><tr><th>Area</th><th>Operation</th><th class="n">Gas</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><span class="grp">Commit</span></td><td>Registry.commit (any wallet, first key)</td><td class="n">96,191</td><td class="m">once</td></tr>
+          <tr><td><span class="grp">Commit</span></td><td>Registry.rotate (new key, history kept)</td><td class="n">39,758</td><td class="m">when you replace the key</td></tr>
+          <tr><td><span class="grp">Vault</span></td><td>Install the vault on an ERC-7579 account (incl. Registry entry)</td><td class="n">174,485</td><td class="m">once</td></tr>
+          <tr><td><span class="grp">Vault</span></td><td>Deploy an account and set its key in the first userOp · <b>EntryPoint v0.7</b></td><td class="n">432,390</td><td class="m">once, full userOp</td></tr>
+          <tr><td><span class="grp">Before the flip</span></td><td>validateUserOp with ECDSA (tx total)</td><td class="n">40,760</td><td class="m">every op, today</td></tr>
+          <tr><td><span class="grp">After the flip</span></td><td>WOTS+ verify (library only), median of 300</td><td class="n">98,637</td><td class="m">p95 106,977 · max seen 113,232</td></tr>
+          <tr><td><span class="grp">After the flip</span></td><td>validateUserOp with a 2,176-byte WOTS+ signature (tx total), median</td><td class="n">173,515</td><td class="m">range 163,006–185,929</td></tr>
+          <tr><td><span class="grp">After the flip</span></td><td>Full flipped userOp · <b>EntryPoint v0.7</b></td><td class="n">241,977</td><td class="m">every op after Q-Day</td></tr>
+          <tr><td><span class="grp">Flip</span></td><td>flip() by the account itself</td><td class="n">34,774</td><td class="m">once</td></tr>
+          <tr><td><span class="grp">Flip</span></td><td>flipForMany, 1 account</td><td class="n">37,231</td><td class="m">keeper, after a trip</td></tr>
+          <tr><td><span class="grp">Flip</span></td><td>flipForMany, per account in a batch of 10</td><td class="n">12,385</td><td class="m">123,853 for the batch</td></tr>
+          <tr><td><span class="grp">Flip</span></td><td>flipForMany, per account in a batch of 70</td><td class="n">10,020</td><td class="m">701,365 for the batch</td></tr>
+          <tr><td><span class="grp">Alarm</span></td><td>commitClaim</td><td class="n">46,163</td><td class="m">step 1 of a claim</td></tr>
+          <tr><td><span class="grp">Alarm</span></td><td>revealClaim · secp160r1 (tier 0)</td><td class="n">367,609</td><td class="m">onchain k·G check + payout</td></tr>
+          <tr><td><span class="grp">Alarm</span></td><td>revealClaim · secp192r1 (tier 1, trips)</td><td class="n">393,412</td><td class="m">onchain k·G check + payout + trip</td></tr>
+          <tr><td><span class="grp">Alarm</span></td><td>revealClaim · secp224r1 (tier 2)</td><td class="n">451,702</td><td class="m">onchain k·G check + payout</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Sizes: ECDSA signature 65 bytes · WOTS+ signature 2,144 bytes · flipped userOp signature 2,176 bytes (67 chains, 1,005 hashes per key). In the browser or Node, making a key takes about 25 ms and signing a userOp about 34 ms. The worst possible WOTS+ verify (an all-zero digest, which a real hash practically never gives) is 165,357 gas.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Next to other post-quantum account projects</h2>
+      <p>Figures as each project publishes them in its own repository (checked December 2026). Chains, accounts and measuring methods differ, so read this as orders of magnitude, not a like-for-like race. None of the Ethereum projects listed, Quellkey included, has a published external audit.</p>
+      <div class="card tw"><table>
+        <thead><tr><th>Project</th><th>Scheme</th><th>Published gas</th><th>Source</th><th>Model</th></tr></thead>
+        <tbody>
+          <tr class="me"><td><b>Quellkey</b></td><td>WOTS+ w=16 (keccak256)</td><td class="m">84,042–113,232 verify · 241,977 full userOp</td><td class="m">this page</td><td>Switch: ECDSA until the alarm, then WOTS+ only</td></tr>
+          <tr><td><b>qvault</b></td><td>WOTS+ / XMSS (keccak256)</td><td class="m">~47.8k verify (~30.6k WOTS+C)</td><td class="m"><a href="https://github.com/regitxx/qvault" target="_blank" rel="noopener">regitxx/qvault</a></td><td>Hybrid, Safe guard</td></tr>
+          <tr><td><b>SPHINCS- (nconsigny)</b></td><td>SLH-DSA variants</td><td class="m">~39k–204k verify</td><td class="m"><a href="https://github.com/nconsigny/SPHINCS-" target="_blank" rel="noopener">nconsigny/SPHINCS-</a></td><td>Hybrid ERC-4337, research prototype</td></tr>
+          <tr><td><b>NiceTry (RivaLabs)</b></td><td>FORS+C + SPHINCS- backup</td><td class="m">~35k main key · ~70–268k backup</td><td class="m"><a href="https://github.com/RivaLabs-Core/NiceTry" target="_blank" rel="noopener">RivaLabs-Core/NiceTry</a></td><td>ERC-4337</td></tr>
+          <tr><td><b>LimeChain QCard</b></td><td>Lamport / Falcon / ECDSA</td><td class="m">~297k Lamport · ~1.5M Falcon</td><td class="m"><a href="https://github.com/LimeChain/QCard" target="_blank" rel="noopener">LimeChain/QCard</a></td><td>Hash-committed account</td></tr>
+          <tr><td><b>ZKNox ETHFALCON</b></td><td>Falcon-512 variants</td><td class="m">~1.4M–3.8M (~447k experimental)</td><td class="m"><a href="https://github.com/ZKNoxHQ/ETHFALCON" target="_blank" rel="noopener">ZKNoxHQ/ETHFALCON</a></td><td>Verifier, EIP-7702</td></tr>
+          <tr><td><b>Kohaku pq-account</b></td><td>ECDSA + ML-DSA / Falcon</td><td class="m">~1.69M–8.4M</td><td class="m"><a href="https://github.com/ethereum/kohaku" target="_blank" rel="noopener">ethereum/kohaku</a></td><td>Hybrid ERC-4337</td></tr>
+          <tr><td><b>ZKNox ETHDILITHIUM</b></td><td>ML-DSA</td><td class="m">~4.9M–8.1M (~0.85–1.54M experimental)</td><td class="m"><a href="https://github.com/ZKNoxHQ/ETHDILITHIUM" target="_blank" rel="noopener">ZKNoxHQ/ETHDILITHIUM</a></td><td>Verifier</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">Hash-based one-time signatures (WOTS+, FORS) are the cheap end; lattice schemes (Falcon, ML-DSA) cost far more onchain today but sign many times with one key. Quellkey uses WOTS+ because it relies only on keccak256 and the backup key may never need to sign at all.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Reproduce</h2>
+      <p>Everything on this page comes from <a href="https://github.com/bilalanakbaiky-rgb/quellkey/blob/main/contracts/scripts/bench.js" target="_blank" rel="noopener">scripts/bench.js</a> and the EntryPoint test. Raw numbers: <a href="data/bench.json">bench.json</a>. Addresses and alarm parameters in machine-readable form: <a href="deployments.json">deployments.json</a>.</p>
+      <div class="card run"><pre><span class="c"># from the repository root</span>
+cd contracts
+npm ci
+npm run bench        <span class="c"># writes bench/bench.json (BENCH_SAMPLES=1000 for more samples)</span></pre></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="index.html">Quellkey</a><p class="about">A post-quantum backup key for any wallet. Committed today, switched on when the alarm trips.</p></div>
+    <div><h5>Site</h5><ul><li><a href="index.html">Product</a></li><li><a href="app.html">Launch app</a></li><li><a href="docs.html">Docs</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+    <div><h5>Trust</h5><ul><li><a href="security.html">Security &amp; trust model</a></li><li><a href="proof.html">Proof</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="token.html">$QUELL</a></li></ul></div>
+    <div><h5>Official</h5><ul><li><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a></li><li><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram · t.me/quellkey</a></li><li><a href="https://github.com/bilalanakbaiky-rgb/quellkey" target="_blank" rel="noopener">GitHub · source</a></li><li><a href="https://quellkey.xyz">quellkey.xyz</a></li></ul></div>
+  </div>
+  <div class="base"><span>Robinhood Chain · 4663</span><span>Unaudited. Not financial advice.</span></div>
+</div></footer>
+
+</body>
+</html>
