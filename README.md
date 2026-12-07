@@ -58,6 +58,8 @@ node cli.js       # help
 
 The vectors in [`signer/vectors.json`](signer/vectors.json) use public test seeds; `contracts/test/vectors.test.js` checks every one against `WOTSPlus.sol`. Never use those seeds for real funds.
 
+Design notes, trade-offs, limitations and open questions: [docs/DESIGN.md](docs/DESIGN.md).
+
 ## The scheme in one paragraph
 
 WOTS+ with w = 16 and n = 32 bytes: 64 message chains plus 3 checksum chains, 15 steps each, all keccak256. Every key lives in a domain `tweak = keccak256(chainId ‖ verifier ‖ account ‖ keyIndex)`, so the same seed on another chain, vault or account gives unrelated keys. A signature is 2,144 bytes; after the flip a userOp signature is 2,176 bytes (`nextPkHash ‖ WOTS(keccak256(userOpHash ‖ nextPkHash))`), so every signature names the next key and the vault rotates to it. Details: https://quellkey.xyz/docs#scheme
