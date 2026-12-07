@@ -1,5 +1,7 @@
 # Quellkey
 
+[![CI](https://github.com/bilalanakbaiky-rgb/quellkey/actions/workflows/ci.yml/badge.svg)](https://github.com/bilalanakbaiky-rgb/quellkey/actions/workflows/ci.yml)
+
 A post-quantum backup key for the wallet you already use, on Robinhood Chain.
 
 You commit the hash of a hash-based (WOTS+, keccak256) one-time public key onchain today. If a public alarm proves that elliptic-curve keys are breaking, ERC-7579 smart accounts with the Quellkey vault switch to that backup key and their old ECDSA key stops working. Same address, same assets.
