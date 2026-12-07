@@ -1,0 +1,11 @@
+{
+  "name": "@quellkey/signer",
+  "version": "0.1.0",
+  "description": "Quellkey WOTS+ (w=16, keccak256) signer: key hashes, signatures, flipped userOp signatures, test vectors. Unaudited.",
+  "license": "MIT",
+  "main": "wots.js",
+  "bin": { "quellkey-signer": "cli.js" },
+  "files": ["wots.js", "cli.js", "vectors.json", "README.md"],
+  "scripts": { "test": "node test.js", "vectors": "node make-vectors.js" },
+  "dependencies": { "@noble/hashes": "^1.8.0" }
+}

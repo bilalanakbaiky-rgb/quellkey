@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$QUELL — Quellkey's community token</title>
+<meta name="description" content="$QUELL is the community token of Quellkey, launched on Pons on Robinhood Chain. The official contract address, how to verify it, and how to stay safe.">
+<meta name="theme-color" content="#eceef0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://quellkey.xyz/token.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quellkey">
+<meta property="og:url" content="https://quellkey.xyz/token.html">
+<meta property="og:title" content="$QUELL — Quellkey's community token">
+<meta property="og:description" content="$QUELL is the community token of Quellkey, launched on Pons on Robinhood Chain. The official contract address, how to verify it, and how to stay safe.">
+<meta property="og:image" content="https://quellkey.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="$QUELL — Quellkey's community token">
+<meta name="twitter:description" content="$QUELL is the community token of Quellkey, launched on Pons on Robinhood Chain. The official contract address, how to verify it, and how to stay safe.">
+<meta name="twitter:image" content="https://quellkey.xyz/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.nav .links{gap:24px}
+.links a[aria-current]{color:var(--ink);font-weight:500}
+footer .cols a:hover{color:var(--ink)}
+@media (max-width:1080px){.nav .links{display:none}}
+@media (max-width:560px){:root{--gut:20px}.nav .wrap{gap:12px}.nav .soc{display:none}}
+
+.doc{padding:128px 0 96px}
+.doc .wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:64px}
+.toc{position:sticky;top:104px;align-self:start;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--ink-2)}
+.toc a:hover{color:var(--ink)}
+.body{max-width:760px;min-width:0}
+.body h1{font-weight:600;font-size:clamp(34px,5vw,48px);line-height:1.05;letter-spacing:-.04em;margin-top:16px}
+.body h2{font-weight:600;font-size:28px;letter-spacing:-.03em;margin-top:64px;scroll-margin-top:120px}
+.body h3{font-weight:600;font-size:18px;letter-spacing:-.02em;margin-top:28px}
+.body p,.body li{color:var(--ink-2);font-size:16px;line-height:1.7;margin-top:14px}
+.body ul,.body ol{padding-left:20px}
+.body b{color:var(--ink);font-weight:600}
+.body a.u{color:var(--em-d);border-bottom:1px solid var(--em-l)}
+.body a.u:hover{border-color:var(--em-d)}
+.body code{font:500 13px var(--mono);background:#fff;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;color:var(--ink);word-break:break-word}
+.body pre{margin-top:16px;padding:20px;border-radius:16px;background:var(--dark);color:var(--on-dark);font:400 13px/1.7 var(--mono);overflow-x:auto}
+.intro{font-size:18px!important;color:var(--ink-2)}
+.tblw{margin-top:20px;overflow-x:auto;border:1px solid var(--line-2);border-radius:16px;background:#fff;box-shadow:var(--sh)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.tbl th,.tbl td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line-2);vertical-align:top;line-height:1.5}
+.tbl th{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);background:var(--bg-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td{color:var(--ink-2)}
+.tbl td b{color:var(--ink)}
+.no{color:#b91c1c;font-weight:600}
+.yes{color:var(--em-d);font-weight:600}
+.st{display:inline-block;background:var(--line-2);color:var(--ink-2);white-space:nowrap}
+.okbox{margin-top:20px;padding:16px 20px;border-radius:16px;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;font-size:15px}
+.okbox b{color:#064e3b}
+@media (max-width:900px){.doc{padding-top:132px}.doc .wrap{grid-template-columns:minmax(0,1fr)}.toc{display:none}.body h2{margin-top:48px}}
+
+.tk-card{margin-top:32px;padding:28px}
+.tk-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.body .tk-top h2{margin-top:0;font-size:20px}
+.tk-card .cabox{max-width:none;margin-top:18px;box-shadow:none}
+.tk-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tk-links[hidden],.tk-soon[hidden]{display:none}
+.tk-links .btn{height:44px;font-size:14px}
+.body .tk-soon{margin-top:14px;font-size:14px}
+.tk-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line-2)}
+.tk-facts dt{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.tk-facts dd{font-weight:600;font-size:15px;margin-top:4px}
+@media (max-width:560px){.tk-card{padding:20px}.tk-facts{grid-template-columns:1fr 1fr}.tk-links .btn{flex:1}}
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk0b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk0c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk0b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk0b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk0b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk0b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk0b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk0b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk0b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk0b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk0b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk0b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk0b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk0b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk0b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk0c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk0c)"/></svg>Quellkey</a>
+    <nav class="links" aria-label="Main"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html" aria-current="page">$QUELL</a><a href="faq.html">FAQ</a></nav>
+    <div class="right">
+      <a class="soc" href="https://x.com/Quellkey" target="_blank" rel="noopener" aria-label="Quellkey on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z"/></svg></a><a class="soc" href="https://t.me/quellkey" target="_blank" rel="noopener" aria-label="Quellkey on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a><a class="btn btn-ink" href="app.html">Launch app</a>  <details class="mmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></summary><div class="mmenu-list"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html" aria-current="page">$QUELL</a><a href="faq.html">FAQ</a><span class="sep"></span><div class="soc2"><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></div></div></details><script>document.addEventListener("click",function(e){document.querySelectorAll("details.mmenu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+    </div>
+  </div>
+</header>
+<main class="doc">
+  <div class="wrap">
+    <nav class="toc" aria-label="On this page"><a href="#ca">Official CA</a><a href="#what">What $QUELL is</a><a href="#verify">Verify the CA</a><a href="#safety">Stay safe</a><a href="#risk">Risk disclaimer</a></nav>
+    <article class="body">
+      <span class="eyebrow"><i></i>Token</span>
+      <h1>$QUELL</h1>
+      <p class="intro">$QUELL is the community token of Quellkey, launched on <a class="u" href="https://ponsfamily.com" target="_blank" rel="noopener">Pons</a> on Robinhood Chain. It has no part in the security of the Quellkey contracts.</p>
+
+      <section class="tk-card card" id="ca" aria-labelledby="caTitle">
+        <div class="tk-top"><h2 id="caTitle">Official contract address</h2><span class="st" id="caState">Coming soon</span></div>
+        <div class="cabox" id="caBox">
+          <span class="tk">$QUELL</span>
+          <span class="lbl">CA</span>
+          <code id="caAddr">Coming soon</code>
+          <button type="button" id="caCopy" aria-label="Copy contract address" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Copy</span></button>
+        </div>
+        <div class="tk-links" id="caLinks" hidden>
+          <a class="btn btn-ink" id="ponsLink" href="#" target="_blank" rel="noopener">Buy on Pons</a>
+          <a class="btn btn-line" id="scanLink" href="#" target="_blank" rel="noopener">View on Blockscout</a>
+        </div>
+        <p class="tk-soon" id="caSoon">The contract address will appear here as soon as it is official. Until then, any "$QUELL" you see is not ours.</p>
+        <dl class="tk-facts">
+          <div><dt>Ticker</dt><dd>$QUELL</dd></div>
+          <div><dt>Chain</dt><dd>Robinhood Chain · 4663</dd></div>
+          <div><dt>Launchpad</dt><dd>Pons</dd></div>
+        </dl>
+      </section>
+      <p class="src">This box reads the same source as the homepage: the site config first, then the site's public config record. The full address is shown, not just the first and last characters.</p>
+
+      <h2 id="what">What $QUELL is</h2>
+      <p>$QUELL is Quellkey's community token. It was launched on Pons (<a class="u" href="https://ponsfamily.com" target="_blank" rel="noopener">ponsfamily.com</a>), a token launchpad on Robinhood Chain. Pons launches are fixed-supply tokens sold along a bonding curve; the token's page on Pons shows its current state.</p>
+      <p>What $QUELL is <b>not</b>:</p>
+      <ul>
+        <li><b>Not part of the protocol.</b> The Alarm, Registry and VaultValidator never read, hold or check $QUELL. Your backup key works the same whether you hold any or not.</li>
+        <li><b>Not a governance key.</b> The contracts have no owner, no admin and no upgrade path, so there is nothing for a token to vote on or control.</li>
+        <li><b>Not a claim on the bounties.</b> Alarm bounties are paid in ETH, only to whoever proves a broken curve.</li>
+        <li><b>Not a promise.</b> No returns, staking, fees or other utility are offered or implied on this site.</li>
+      </ul>
+
+      <h2 id="verify">How to verify the official CA</h2>
+      <ol>
+        <li><b>Use official sources only.</b> The CA appears on this page and on the <a class="u" href="index.html">quellkey.xyz homepage</a>, both reading the same record. It's also posted by <a class="u" href="https://x.com/Quellkey" target="_blank" rel="noopener">@Quellkey on X</a> and pinned in <a class="u" href="https://t.me/quellkey" target="_blank" rel="noopener">t.me/quellkey</a>. All of these should match exactly.</li>
+        <li><b>Type the site address yourself.</b> Check that your address bar says <code>quellkey.xyz</code> before you copy anything.</li>
+        <li><b>Compare the whole address,</b> not just the start and end. Scam tokens often copy the first and last few characters.</li>
+        <li><b>Open it on Pons and Blockscout</b> from the buttons above, and check that the token page shows the same address and the $QUELL ticker.</li>
+        <li><b>Never take a CA from a reply, a DM or a screenshot.</b> A token with the same name and ticker can be created by anyone in seconds.</li>
+      </ol>
+
+      <h2 id="safety">Stay safe</h2>
+      <div class="okbox">
+        <ul>
+          <li><b>Only one CA.</b> Everything else named $QUELL is fake.</li>
+          <li><b>The team never DMs first.</b> No "support", no "early access", no private sale.</li>
+          <li><b>No airdrops, no "claim" or "validation" links.</b> Quellkey doesn't run any.</li>
+          <li><b>Nobody needs your seed,</b> neither your wallet seed nor your Quellkey backup seed. Anyone asking for one is a scammer.</li>
+          <li><b>The token plays no part in the contracts' security.</b> Owning $QUELL doesn't protect your wallet; a committed backup key on a correctly set-up smart account does. See the <a class="u" href="security.html">security model</a>.</li>
+        </ul>
+      </div>
+
+      <h2 id="risk">Risk disclaimer</h2>
+      <div class="warnbox"><b>Read this.</b> $QUELL is a speculative community token. Its price can fall to zero, and liquidity can be thin. Nothing on this site is financial, investment or tax advice, and nothing here is an offer or a promise of returns. The Quellkey contracts are unaudited. Only use money you can afford to lose, and check the rules that apply to you where you live.</div>
+    </article>
+  </div>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="index.html">Quellkey</a><p class="about">A post-quantum backup key for any wallet. Committed today, switched on when the alarm trips.</p></div>
+    <div><h5>Site</h5><ul><li><a href="index.html">Product</a></li><li><a href="app.html">Launch app</a></li><li><a href="docs.html">Docs</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+    <div><h5>Trust</h5><ul><li><a href="security.html">Security &amp; trust model</a></li><li><a href="proof.html">Proof</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="token.html">$QUELL</a></li></ul></div>
+    <div><h5>Official</h5><ul><li><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a></li><li><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram · t.me/quellkey</a></li><li><a href="https://quellkey.xyz">quellkey.xyz</a></li></ul></div>
+  </div>
+  <div class="base"><span>Robinhood Chain · 4663</span><span>Unaudited. Not financial advice.</span></div>
+</div></footer>
+<script type="module">
+// Same mechanism as the homepage CA box (js/live.js): static TOKEN.ca wins, else Supabase site_config.token_ca,
+// re-checked every 20 s until it is set. Also fills the Pons and Blockscout links.
+import { TOKEN, SUPABASE } from "./js/config.js";
+const $ = (id) => document.getElementById(id);
+const PONS = "https://ponsfamily.com/launchpad/", SCAN = "https://robinhoodchain.blockscout.com/token/";
+(function caBox() {
+  const code = $("caAddr"), btn = $("caCopy");
+  if (!code) return;
+  const isAddr = (v) => typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v);
+  let shown = null;
+  const show = (ca) => {
+    if (!isAddr(ca) || ca === shown) return;
+    shown = ca;
+    code.textContent = ca; code.title = ca; code.classList.add("set"); btn.disabled = false;
+    $("ponsLink").href = PONS + ca.toLowerCase();
+    $("scanLink").href = SCAN + ca;
+    $("caLinks").hidden = false; $("caSoon").hidden = true;
+    $("caState").textContent = "Live"; $("caState").classList.add("g");
+  };
+  btn.onclick = async () => {
+    if (!shown) return;
+    try { await navigator.clipboard.writeText(shown); } catch { const r = document.createRange(); r.selectNodeContents(code); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); }
+    btn.classList.add("ok"); btn.querySelector("span").textContent = "Copied";
+    setTimeout(() => { btn.classList.remove("ok"); btn.querySelector("span").textContent = "Copy"; }, 1600);
+  };
+  if (isAddr(TOKEN.ca)) return show(TOKEN.ca);
+  if (!SUPABASE.url || !SUPABASE.key) return;
+  const url = `${SUPABASE.url.replace(/\/$/, "")}/rest/v1/site_config?key=eq.token_ca&select=value`;
+  async function poll() {
+    try {
+      const r = await fetch(url, { headers: { apikey: SUPABASE.key }, cache: "no-store" });
+      if (r.ok) show((await r.json())[0]?.value);
+    } catch { /* offline: keep "Coming soon" */ }
+    if (!shown) setTimeout(poll, 20000);
+  }
+  poll();
+})();
+</script>
+</body>
+</html>

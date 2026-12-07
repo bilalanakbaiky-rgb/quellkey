@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quellkey — a post-quantum backup key for any wallet</title>
+<meta name="description" content="Commit a post-quantum backup key onchain before Q-Day. Switch to it when a public alarm proves curve keys are falling.">
+<meta name="theme-color" content="#eceef0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://quellkey.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quellkey">
+<meta property="og:url" content="https://quellkey.xyz/">
+<meta property="og:title" content="Quellkey — a post-quantum backup key for any wallet">
+<meta property="og:description" content="Commit a post-quantum backup key onchain before Q-Day. Switch to it when a public alarm proves curve keys are falling.">
+<meta property="og:image" content="https://quellkey.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quellkey — a post-quantum backup key for any wallet">
+<meta name="twitter:description" content="Commit a post-quantum backup key onchain before Q-Day. Switch to it when a public alarm proves curve keys are falling.">
+<meta name="twitter:image" content="https://quellkey.xyz/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#">
+      <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk0b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk0c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk0b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk0b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk0b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk0b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk0b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk0b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk0b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk0b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk0b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk0b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk0b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk0b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk0b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk0c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk0c)"/></svg>
+      Quellkey
+    </a>
+    <nav class="links" aria-label="Main"><a href="index.html" aria-current="page">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a></nav>
+    <div class="right">
+      <a class="soc" href="https://x.com/Quellkey" target="_blank" rel="noopener" aria-label="Quellkey on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z"/></svg></a><a class="soc" href="https://t.me/quellkey" target="_blank" rel="noopener" aria-label="Quellkey on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a>
+      <a class="pill" href="#alarm" id="navAlarm"><span class="dot"></span><span id="navAlarmTxt">ALARM · ARMED</span></a>
+      <a class="btn btn-ink" href="app.html">Launch app</a>
+      <details class="mmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></summary><div class="mmenu-list"><a href="index.html" aria-current="page">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a><span class="sep"></span><div class="soc2"><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></div></div></details><script>document.addEventListener("click",function(e){document.querySelectorAll("details.mmenu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow rv"><i></i>Post-quantum backup keys · Robinhood Chain</span>
+      <h1 class="rv d1">Lock in a <span class="em">quantum&#8209;safe</span> key before Q&#8209;Day.</h1>
+      <p class="sub rv d2">Commit a post-quantum backup key onchain today. When a public alarm proves curve keys are falling, your account switches to it — and the old key stops working.</p>
+      <form class="scan rv d3" id="heroScan">
+        <input name="addr" placeholder="0x… any address on Robinhood Chain" aria-label="Wallet address">
+        <button class="btn btn-ink" type="submit">Scan wallet</button>
+      </form>
+      <div class="cabox rv d3" id="caBox">
+        <span class="tk">$QUELL</span>
+        <span class="lbl">CA</span>
+        <code id="caAddr">Coming soon</code>
+        <button type="button" id="caCopy" aria-label="Copy contract address" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Copy</span></button>
+      </div>
+      <div class="facts rv d3">
+        <div>Qubits to break<b>&lt; 500K</b></div>
+        <div>BTC exposed<b>~6.7M</b></div>
+        <div>To commit<b>1 tx</b></div>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="vault" aria-label="3D render of a post-quantum key vault"></canvas>
+      <div class="fallback"><i></i></div>
+      <div class="tag t1">Backup key<b>WOTS+ · keccak256</b></div>
+      <div class="tag t2">One-time key<b>key #0 · sealed</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- THIS WEEK -->
+<section class="week">
+  <div class="wrap">
+    <div class="card rv">
+      <div class="lab"><span>This week in quantum</span><b><span class="dot red"></span>Dec 2–4, 2026</b></div>
+      <div class="it"><span class="d">Dec 2 · NSA · CISA · ONCD</span><h4>US agencies urge a faster move to post-quantum cryptography.</h4><span class="src"><a href="https://www.pymnts.com/cryptocurrency/2026/bitcoin-prices-fall-after-quantum-computing-warnings/" target="_blank" rel="noopener">pymnts.com</a></span></div>
+      <div class="it"><span class="d">Dec 3 · NIST</span><h4>NIST reaffirms confidence in its post-quantum standards.</h4><span class="src"><a href="https://www.pymnts.com/cryptocurrency/2026/bitcoin-prices-fall-after-quantum-computing-warnings/" target="_blank" rel="noopener">pymnts.com</a></span></div>
+      <div class="it"><span class="d">Dec 3 · Coinbase</span><h4>“Code Red”: post-quantum upgrades become top priority.</h4><span class="src"><a href="https://en.bloomingbit.io/feed/news/126014" target="_blank" rel="noopener">bloomingbit.io</a> · <a href="https://cryptobriefing.com/coinbase-cso-quantum-computing-threats/" target="_blank" rel="noopener">cryptobriefing.com</a></span></div>
+      <div class="it"><span class="d">Dec 4 · Markets</span><h4>Crypto sells off on AI and quantum fears; Bitcoin at a two-year low.</h4><span class="src"><a href="https://www.bloomberg.com/news/articles/2026-12-04/bitcoin-hovers-around-two-year-low-after-ai-quantum-panic" target="_blank" rel="noopener">bloomberg.com</a></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE -->
+<section class="live">
+  <div class="wrap">
+    <div class="card rv">
+      <div class="c"><div class="k"><span class="dot" id="lvDot"></span>Alarm</div><div class="v" id="lvAlarm">Armed</div></div>
+      <div class="c"><div class="k">Threshold</div><div class="v" id="lvThr">secp192r1</div></div>
+      <div class="c"><div class="k">Bounty pool</div><div class="v na" id="lvPool">—</div></div>
+      <div class="c"><div class="k">Accounts protected</div><div class="v na" id="lvReg">—</div></div>
+      <div class="c"><div class="k">Block</div><div class="v mono" style="font-size:18px" id="blk">—</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- QUANTUM NOW -->
+<section class="sec" id="now">
+  <div class="wrap">
+    <div class="qn-top">
+      <div>
+        <span class="eyebrow rv"><i></i>Quantum is happening now</span>
+        <h2 class="h rv d1">Quantum moved from the lab to policy. <span>This week.</span></h2>
+      </div>
+      <p class="lead rv d2">The estimate to break a wallet key fell twentyfold this year. Now governments and exchanges are acting on it. Nobody knows the date — everyone agrees the number keeps falling.</p>
+    </div>
+
+    <div class="feat rv">
+      <div>
+        <span class="d"><span class="dot red"></span>Dec 2, 2026 · NSA · CISA · White House ONCD</span>
+        <h3>“Accelerate the transition to post-quantum cryptography.”</h3>
+        <p>Three US agencies told organisations to speed up their move to quantum-safe cryptography. They were careful to add that there is no immediate, widespread threat. That is exactly the window to commit a backup key: before it is needed, while it is still cheap.</p>
+        <span class="src">Reported by <a href="https://finance.yahoo.com/markets/crypto/articles/bitcoin-falls-below-50-000-194856632.html" target="_blank" rel="noopener">finance.yahoo.com</a> · <a href="https://www.pymnts.com/cryptocurrency/2026/bitcoin-prices-fall-after-quantum-computing-warnings/" target="_blank" rel="noopener">pymnts.com</a></span>
+      </div>
+      <ul>
+        <li><span>Dec 3</span>NIST reaffirms its post-quantum standards.</li>
+        <li><span>Dec 3</span>Coinbase declares “Code Red” on post-quantum upgrades.</li>
+        <li><span>Dec 4</span>Crypto sells off on AI and quantum fears.</li>
+        <li><span>Dec 2</span>Quantinuum Helios runs a fault-tolerant computation.</li>
+      </ul>
+    </div>
+
+    <div class="qgrid">
+      <div class="card chart rv">
+        <div class="hd">
+          <div><h3>The gap is closing</h3><p>Physical qubits, log scale</p></div>
+          <div class="legend"><span><i style="background:var(--ink)"></i>Needed to break 256-bit ECC</span><span><i style="background:var(--em)"></i>Largest machines</span></div>
+        </div>
+        <div class="plot"><svg id="gap" viewBox="0 0 680 360"></svg><div class="tip" id="tip"></div></div>
+        <span class="src">Webber et al. 2022 · Litinski 2023 · Google Quantum AI 2026 via <a href="https://postquantum.com/security-pqc/google-quantum-bitcoin-ecdlp/" target="_blank" rel="noopener">postquantum.com</a> · vendor announcements</span>
+      </div>
+      <div class="facts-list">
+        <div class="card fact rv d1"><div class="n">&lt;500K</div><p>Physical qubits to break a 256-bit curve key, ~9 minutes each. Google Quantum AI with Ethereum Foundation &amp; Stanford researchers, Mar 2026.</p><span class="src"><a href="https://thequantuminsider.com/2026/03/31/q-day-just-got-closer-three-papers-in-three-months-are-rewriting-the-quantum-threat-timeline/" target="_blank" rel="noopener">thequantuminsider.com</a></span></div>
+        <div class="card fact rv d2"><div class="n">98<small>qubits</small></div><p>Quantinuum Helios ran a fault-tolerant computation with real-time NVIDIA GPU decoding, Dec 2, 2026.</p><span class="src"><a href="https://interestingengineering.com/ai-robotics/7-quantum-computing-breakthroughs-that-made-headlines-in-2026" target="_blank" rel="noopener">interestingengineering.com</a></span></div>
+        <div class="card fact rv d3"><div class="n">6.7M<small>BTC</small></div><p>About 34% of supply sits in addresses whose public key is already onchain.</p><span class="src"><a href="https://postquantum.com/quantum-threat-cryptocurrencies/" target="_blank" rel="noopener">postquantum.com</a></span></div>
+      </div>
+    </div>
+    <div class="trio">
+      <div class="card fact rv"><div class="n">~1,200</div><p>Logical qubits estimated to derive a 256-bit elliptic curve key.</p><span class="src"><a href="https://ethereum.org/roadmap/security/quantum-resistance/" target="_blank" rel="noopener">ethereum.org</a></span></div>
+      <div class="card fact rv d1"><div class="n">£2B</div><p>UK commitment to quantum; Quantinuum selected to build toward fault tolerance.</p><span class="src"><a href="https://www.prnewswire.com/in/news-releases/uk-government-selects-quantinuum-to-advance-fault-tolerant-quantum-computing-302958548.html" target="_blank" rel="noopener">prnewswire.com</a></span></div>
+      <div class="card fact rv d2"><div class="n">FIPS 203–205</div><p>NIST's post-quantum standards, finalised Aug 2024. The migration clock is running.</p><span class="src">nist.gov</span></div>
+    </div>
+    <p class="quote rv">Nobody knows the date. <span>Everyone agrees the number keeps falling.</span></p>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="sec">
+  <div class="wrap">
+    <span class="eyebrow rv"><i></i>The problem</span>
+    <h2 class="h rv d1">The key you sign with is the key you publish. <span>One day that is enough.</span></h2>
+    <div class="cards3">
+      <div class="card pc rv"><div class="vis"><div class="mini">
+        <div class="r"><span>tx · nonce 0 → 1</span><span class="ok">SENT</span></div>
+        <div class="r"><span>public key</span><span class="pk">04a1f39c2e77b0e5d41f08c9…</span></div>
+      </div></div><div class="tx"><div class="k">Exposed on first send</div><h3>Every wallet that has sent a transaction has shown its public key.</h3><p>A large enough quantum computer turns that public key into the private key.</p></div></div>
+      <div class="card pc rv d1"><div class="vis"><div class="mini">
+        <div class="r"><span>owner 0x3045 0221 00e5…</span><span class="ok">VALID</span></div>
+        <div class="eq">IDENTICAL</div>
+        <div class="r bad"><span>thief 0x3045 0221 00e5…</span><span class="ok">VALID</span></div>
+      </div></div><div class="tx"><div class="k">No way to tell you apart</div><h3>After Q-Day a thief's signature is identical to yours.</h3><p>Only a commitment made beforehand proves who owned the wallet.</p></div></div>
+      <div class="card pc rv d2"><div class="vis"><div class="bars">
+        <div><div class="lb"><span>ECDSA check today</span><span>~18k gas</span></div><div class="tr"><div class="fl a"></div></div></div>
+        <div><div class="lb"><span>Post-quantum signature</span><span>~1M gas</span></div><div class="tr"><div class="fl b"></div></div></div>
+      </div></div><div class="tx"><div class="k">Too costly to switch early</div><h3>Post-quantum signatures cost ~55× more gas.</h3><p>Nobody pays that before the threat is real. So commit now, switch later.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section class="sec" id="how">
+  <div class="wrap">
+    <span class="eyebrow rv"><i></i>How it works</span>
+    <h2 class="h rv d1">Commit today. <span>Switch the moment it matters.</span></h2>
+    <div class="steps">
+      <div class="card step rv"><div class="n">01</div><h3>Commit</h3><p>A seed is generated in your browser. One transaction records the hash of your backup key onchain. The block it lands in dates it, for good.</p><code>Registry.commit(pqKeyHash)</code></div>
+      <div class="card step rv d1"><div class="n">02</div><h3>Watch the alarm</h3><p>Bounties sit behind 160, 192 and 224-bit curve keys nobody holds. The first claim at the threshold trips the alarm. It can never be reset.</p><code>Alarm.tripped() → false</code></div>
+      <div class="card step rv d2"><div class="n">03</div><h3>Flip</h3><p>Accounts running the Vault validator move to the backup key. ECDSA is rejected, and every operation rotates to a fresh one-time key.</p><code>Vault.flipForMany(accounts)</code></div>
+    </div>
+    <div class="reg">
+      <div class="card rv"><span class="eyebrow"><i></i>What the Registry stores</span>
+        <dl class="kv"><dt>account</dt><dd>0x7a1c…e04b</dd><dt>pqKeyHash</dt><dd><span class="hl">0x3be0a7d1…c19f84a2</span></dd><dt>timestamp</dt><dd>2026-12-06 09:14 UTC</dd><dt>block (L1)</dt><dd>23,941,207</dd></dl>
+        <p class="src" style="margin-top:24px">Only the hash goes onchain. The key and its seed stay with you.</p>
+      </div>
+      <div class="card rv d1"><span class="eyebrow"><i></i>Before and after the alarm</span>
+        <div class="ba">
+          <div><span>BEFORE</span><b>ECDSA · ~18k gas</b><p>Nothing changes. Apps, signatures and ERC-1271 work as today.</p></div>
+          <div class="after"><span>AFTER THE FLIP</span><b>WOTS+ · ~100k gas</b><p>Only one-time hash keys move the account. A stolen ECDSA key is worthless.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALARM -->
+<section class="sec alarm" id="alarm">
+  <div class="wrap alarm-grid">
+    <div>
+      <span class="eyebrow rv"><i></i>The alarm</span>
+      <h2 class="h rv d1">Smaller curves fall first. <span>That gap is the warning.</span></h2>
+      <ol class="rv d2">
+        <li><i>1</i><span><b>Find k</b> with k·G = Q on a tier's curve. Q comes from a public seed, so nobody ever held k.</span></li>
+        <li><i>2</i><span><b>Commit</b> keccak(k, you, salt), then wait 20 L1 blocks.</span></li>
+        <li><i>3</i><span><b>Reveal.</b> The contract checks k·G onchain and pays the bounty.</span></li>
+        <li><i>!</i><span>A claim at <b>secp192r1 or above</b> trips the alarm — permanently.</span></li>
+      </ol>
+    </div>
+    <div class="card ladder rv">
+      <div class="rung" style="height:40%"><span class="tg">Early warning</span><div><div class="b">160<small>bit</small></div><div class="c" id="ld0">secp160r1 · bounty TBA</div></div></div>
+      <div class="rung th" style="height:58%"><span class="tg">Threshold</span><div><div class="b">192<small>bit</small></div><div class="c" id="ld1">secp192r1 · bounty TBA</div></div></div>
+      <div class="rung" style="height:76%"><span class="tg">Also trips</span><div><div class="b">224<small>bit</small></div><div class="c" id="ld2">secp224r1 · bounty TBA</div></div></div>
+      <div class="rung you" style="height:100%"><span class="tg">Not a bounty</span><div><div class="b">256<small>bit</small></div><div class="c">secp256k1 · your wallet</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WOTS 3D -->
+<section class="sec">
+  <div class="wrap">
+    <span class="eyebrow rv"><i></i>The backup key</span>
+    <h2 class="h rv d1">Nothing but hashing. <span>Each key signs once.</span></h2>
+    <p class="lead rv d2">A Winternitz one-time signature built on keccak256, the hash every EVM already runs natively. Quantum computers halve a hash's strength — they don't break it.</p>
+    <div class="wots-card rv">
+      <div class="wots-stage">
+        <canvas id="wots" aria-label="3D visualisation of 67 WOTS+ hash chains"></canvas>
+        <div class="digest">signing digest <b id="dg">0x9bfa…4e64</b></div>
+      </div>
+      <div class="wots-side">
+        <div class="phase"><span id="p1">1 · digest</span><span id="p2">2 · reveal</span><span id="p3">3 · verify</span><span id="p4">4 · match</span></div>
+        <div class="lg">
+          <span><i style="background:#323a44"></i>Still secret</span>
+          <span><i style="background:#10b981"></i>Revealed in the signature</span>
+          <span><i style="background:#c9d1d9"></i>Hashed forward by the verifier</span>
+          <span><i style="background:#ffffff"></i>Public key, committed as one hash</span>
+        </div>
+        <div class="wstats">
+          <div><b data-count="67">67</b><span>Hash chains</span></div>
+          <div><b data-count="2144">2,144</b><span>Signature bytes</span></div>
+          <div><b data-count="1005" data-pre="≤">≤1,005</b><span>Hashes to verify</span></div>
+          <div><b data-count="100" data-pre="~" data-suf="k">~100k</b><span>Gas after flip (target)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT -->
+<section class="sec" id="product">
+  <div class="wrap">
+    <span class="eyebrow rv"><i></i>What ships in v1</span>
+    <h2 class="h rv d1">Three contracts, a scanner and a keeper. <span>Nothing to upgrade.</span></h2>
+    <div class="bento">
+      <div class="card s3 rv"><div class="viz"><div class="mini" style="max-width:420px">
+        <div class="r"><span>0x8a41…03fe · 214 sent</span><span class="st r">Exposed</span></div>
+        <div class="r"><span>0x55c0…91d2 · 0 sent</span><span class="st y">Not yet</span></div>
+        <div class="r"><span>0x7099…79c8 · entry 0</span><span class="st g">Committed</span></div>
+      </div></div><h3>Scanner</h3><p>Three public reads tell any address where it stands. No wallet needed.</p></div>
+      <div class="card s3 rv d1"><div class="viz"><div class="fns" style="max-width:420px">
+        <div><b>commit()</b><span>records a key hash</span></div>
+        <div><b>rotate()</b><span>appends, never replaces</span></div>
+        <div><s>delete()</s><span>not in the contract</span></div>
+      </div></div><h3>Registry</h3><p>A timestamped backup key hash for any wallet. No owner, no admin. Closes when the alarm trips.</p></div>
+      <div class="card s2 rv"><div class="viz"><div class="keys"><span class="u">k0</span><span class="u">k1</span><span class="a">k2</span><span>k3</span></div></div><h3>Vault validator</h3><p>ERC-7579 module. ECDSA until the flip, one-time keys after.</p></div>
+      <div class="card s2 rv d1"><div class="viz"><div class="term"><span class="p">›</span> keeper watch<br>Alarm.tripped() → false<br>watching every block <span class="cur"></span></div></div><h3>Keeper</h3><p>Flips every installed account within a block or two. Anyone can run one.</p></div>
+      <div class="card s2 rv d2"><div class="viz"><svg width="168" height="112" viewBox="0 0 168 112" fill="none"><rect x="4" y="72" width="32" height="36" rx="8" fill="#eceef0"/><rect x="48" y="52" width="32" height="56" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="2"/><rect x="92" y="32" width="32" height="76" rx="8" fill="#eceef0"/><rect x="136" y="4" width="28" height="104" rx="8" fill="#111418"/></svg></div><h3>Alarm</h3><p>Three discrete-log bounties and one irreversible public flag.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="sec" id="trust">
+  <div class="wrap">
+    <span class="eyebrow rv"><i></i>What you are trusting</span>
+    <h2 class="h rv d1">Read this before you commit. <span>Including the parts that can hurt.</span></h2>
+    <div class="tgrid">
+      <div class="card tc good rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h3>No admin keys</h3><p>All contracts are immutable. Nobody can upgrade, pause or delete anything — including us.</p></div>
+      <div class="card tc good rv d1"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><circle cx="12" cy="17" r="3"/></svg></div><h3>No guardian, no override</h3><p>Nobody can trip the alarm by hand, us included. Only a solved bounty, checked by the contract itself, can raise the flag, and nothing can ever lower it.</p></div>
+      <div class="card tc good rv d2"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Seed stays in your browser</h3><p>Fresh randomness, never derived from your wallet key and never sent anywhere. Only a hash goes onchain.</p></div>
+      <div class="card tc warn rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></div><h3>Lose the seed, lose the wallet</h3><p>After the flip the seed is the only thing that controls the account. The commit flow makes you prove your backup.</p></div>
+      <div class="card tc good rv d1"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h4.5a1.5 1.5 0 0 1 0 3H10a1.5 1.5 0 0 0 0 3h5"/></svg></div><h3>Bounties anyone can fund</h3><p>The alarm works best when breaking it pays. Anyone can add ETH to a curve bounty with one call, and every wei is visible onchain.</p></div>
+      <div class="card tc warn rv d2"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>External audit: next on the roadmap</h3><p>Built, tested and reviewed internally. An external audit is the next milestone; treat v1 accordingly until then.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="wrap"><div class="card rv">
+    <span class="eyebrow"><i></i>Before the alarm trips</span>
+    <h2 style="margin-top:16px">Commit before the alarm.</h2>
+    <p>One transaction records your backup key's hash with a timestamp. After the trip, the Registry closes for good.</p>
+    <div class="row"><a class="btn btn-ink" href="app.html#backup">Commit a backup key</a><a class="btn btn-line" href="app.html#scan">Scan a wallet</a></div>
+  </div></div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="logo" href="#"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk1b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk1c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk1b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk1b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk1b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk1b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk1b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk1b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk1b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk1b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk1b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk1b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk1b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk1b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk1b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk1c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk1c)"/></svg>Quellkey</a><p class="about">A post-quantum backup key for any wallet. Committed today, switched on when the alarm trips.</p></div>
+      <div><h5>Product</h5><ul><li><a href="app.html#scan">Scanner</a></li><li><a href="app.html#backup">Backup key</a></li><li><a href="app.html#alarm">Alarm</a></li><li><a href="app.html#vault">Vault</a></li></ul></div>
+      <div><h5>Contracts</h5><ul><li>Registry <span class="addr" data-addr="registry">pending</span></li><li>Alarm <span class="addr" data-addr="alarm">pending</span></li><li>Vault validator <span class="addr" data-addr="vault">pending</span></li><li>Guardian <span class="addr" data-addr="guardian">none</span></li></ul></div>
+      <div><h5>Learn</h5><ul><li><a href="docs.html">Documentation</a></li><li><a href="docs.html#scheme">Signature scheme</a></li><li><a href="#trust">Security model</a></li><li><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X</a> · <a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></li></ul></div>
+    </div>
+    <div class="base"><span>Robinhood Chain · 4663</span><span><span id="netNote">Pre-launch: contracts not deployed yet.</span> Unaudited. Not financial advice. Immutable contracts · No admin keys · Your seed never leaves your browser.</span></div>
+  </div>
+</footer>
+
+<script>
+/* ---------- UI (non-3D) ---------- */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('solid',scrollY>16),{passive:true});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+requestAnimationFrame(()=>document.querySelectorAll('.hero .rv').forEach(e=>e.classList.add('in')));
+// counters
+function countUp(el){const to=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf||'',t0=performance.now(),d=RM?0:1400;
+  (function f(t){const p=d?Math.min(1,(t-t0)/d):1,e=1-Math.pow(1-p,4);el.textContent=pre+Math.round(to*e).toLocaleString('en-US')+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){countUp(e.target);co.unobserve(e.target)}}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
+// block ticker
+
+
+/* ---------- GAP CHART ---------- */
+(function(){
+  const svg=document.getElementById('gap'),tip=document.getElementById('tip');
+  const W=680,H=360,L=56,R=16,T=16,B=40,x0=2018.6,x1=2030.4,ymin=1,ymax=8;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(Math.log10(v)-ymin)/(ymax-ymin))*(H-T-B);
+  const need=[[2022,13e6,'Webber et al. · 13M qubits (1-day attack)'],[2023,9e6,'Litinski · ~9M qubits'],[2026.2,5e5,'Google Quantum AI · < 500K, ~9 min']];
+  const have=[[2019.8,53,'Google Sycamore · 53'],[2023.9,1121,'IBM Condor · 1,121'],[2026.9,1200,'Largest machines · ~1,200']];
+  const will=[[2024.95,105,'Google Willow · 105, below threshold']];
+  let s=`<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(16,185,129,.16)"/><stop offset="1" stop-color="rgba(16,185,129,.02)"/></linearGradient></defs>`;
+  const lab=['','10','100','1K','10K','100K','1M','10M','100M'];
+  for(let e=1;e<=8;e++){const y=Y(10**e);s+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#e6e9ec"/><text x="${L-12}" y="${y+4}" text-anchor="end" fill="#8a929c" font-family="JetBrains Mono" font-size="11">${lab[e]}</text>`}
+  for(let yr=2019;yr<=2030;yr++)s+=`<text x="${X(yr)}" y="${H-12}" text-anchor="middle" fill="#8a929c" font-family="JetBrains Mono" font-size="11">'${String(yr).slice(2)}</text>`;
+  s+=`<path class="ga" d="M${X(2026.2)},${Y(5e5)} L${X(2030.2)},${Y(6e4)} L${X(2030.2)},${Y(1.2e5)} L${X(2026.9)},${Y(1200)} Z" fill="url(#gf)" opacity="0"/>`;
+  s+=`<path d="M${X(2026.2)},${Y(5e5)} L${X(2030.2)},${Y(6e4)}" stroke="#111418" stroke-width="1.5" stroke-dasharray="4 6" opacity=".4" fill="none"/>`;
+  s+=`<path d="M${X(2026.9)},${Y(1200)} L${X(2030.2)},${Y(1.2e5)}" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 6" opacity=".6" fill="none"/>`;
+  s+=`<text x="${X(2028.6)}" y="${Y(2.6e5)-16}" text-anchor="middle" fill="#5d6570" font-family="Inter Tight" font-weight="600" font-size="13">closing?</text>`;
+  const p=pts=>'M'+pts.map(q=>X(q[0])+','+Y(q[1])).join(' L');
+  s+=`<path class="ln" d="${p(need)}" stroke="#111418" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<path class="ln" d="${p(have)}" stroke="#10b981" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const dot=(q,c)=>`<circle class="pt" cx="${X(q[0])}" cy="${Y(q[1])}" r="6" fill="#fff" stroke="${c}" stroke-width="2.5" data-t="${q[2]}" data-y="${Math.round(q[0])}"/>`;
+  need.forEach(q=>s+=dot(q,'#111418'));have.forEach(q=>s+=dot(q,'#10b981'));will.forEach(q=>s+=dot(q,'#8a929c'));
+  s+=`<text x="${X(2026.2)+12}" y="${Y(5e5)-12}" fill="#111418" font-family="JetBrains Mono" font-weight="600" font-size="12">&lt;500K</text>`;
+  s+=`<text x="${X(2022)}" y="${Y(13e6)-14}" text-anchor="middle" fill="#5d6570" font-family="JetBrains Mono" font-size="11">13M</text>`;
+  svg.innerHTML=s;
+  svg.querySelectorAll('.ln').forEach(l=>{const n=l.getTotalLength();l.style.strokeDasharray=n;l.style.strokeDashoffset=RM?0:n;l.style.transition='stroke-dashoffset 2s cubic-bezier(.16,1,.3,1)'});
+  svg.querySelectorAll('.pt').forEach(c=>{c.style.cursor='pointer';
+    c.addEventListener('mouseenter',()=>{const k=svg.getBoundingClientRect().width/W;tip.innerHTML=`<b>${c.dataset.t}</b>${c.dataset.y}`;tip.style.left=c.cx.baseVal.value*k+'px';tip.style.top=c.cy.baseVal.value*k+'px';tip.style.opacity=1;c.setAttribute('r',8)});
+    c.addEventListener('mouseleave',()=>{tip.style.opacity=0;c.setAttribute('r',6)})});
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){svg.querySelectorAll('.ln').forEach(l=>l.style.strokeDashoffset=0);const g=svg.querySelector('.ga');g.style.transition='opacity 1.2s 1.2s';g.setAttribute('opacity',1);o.disconnect()}},{threshold:.3}).observe(svg);
+})();
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function makeRenderer(canvas){
+  const r = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
+  r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  r.toneMapping = THREE.ACESFilmicToneMapping;
+  r.toneMappingExposure = 1.0;
+  r.outputColorSpace = THREE.SRGBColorSpace;
+  return r;
+}
+function fitRenderer(r, cam, canvas){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+function visibleFlag(el){ const s = { v:false }; new IntersectionObserver(e => s.v = e[0].isIntersecting, { rootMargin:'120px' }).observe(el); return s; }
+
+/* =================== HERO VAULT =================== */
+function initVault(){
+  const canvas = document.getElementById('vault');
+  const r = makeRenderer(canvas);
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(r);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  cam.position.set(0, 0.9, 12.2); cam.lookAt(0, -0.1, 0);
+
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  key.position.set(3, 7, 4); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6;
+  Object.assign(key.shadow.camera, { left:-4, right:4, top:4, bottom:-4, near:1, far:20 });
+  scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd9dde2, 0.6));
+
+  // floor: shadow catcher + soft contact blob
+  const floorY = -2.35;
+  const bc = document.createElement('canvas'); bc.width = bc.height = 256;
+  const bx = bc.getContext('2d'); const g = bx.createRadialGradient(128,128,0,128,128,128);
+  g.addColorStop(0,'rgba(17,20,24,.38)'); g.addColorStop(.5,'rgba(17,20,24,.12)'); g.addColorStop(1,'rgba(17,20,24,0)');
+  bx.fillStyle = g; bx.fillRect(0,0,256,256);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), new THREE.MeshBasicMaterial({ map:new THREE.CanvasTexture(bc), transparent:true, depthWrite:false }));
+  blob.rotation.x = -Math.PI/2; blob.position.y = floorY + 0.01; scene.add(blob);
+
+  const vault = new THREE.Group(); scene.add(vault);
+
+  // frosted glass shell
+  const shell = new THREE.Mesh(new RoundedBoxGeometry(2.1, 2.1, 2.1, 8, 0.36), new THREE.MeshPhysicalMaterial({
+    color:0xffffff, metalness:0, roughness:0.06, transmission:1, thickness:0.18, ior:1.08,
+    clearcoat:1, clearcoatRoughness:0.08, attenuationColor:new THREE.Color(0xe3f7ef), attenuationDistance:3.2, envMapIntensity:1.2
+  }));
+  shell.castShadow = true; vault.add(shell);
+
+  // brushed metal frame (12 edge bars)
+  const metal = new THREE.MeshStandardMaterial({ color:0xdfe3e7, metalness:0.78, roughness:0.3, envMapIntensity:1.6 });
+  const barGeo = new RoundedBoxGeometry(2.12, 0.12, 0.12, 4, 0.05);
+  const h = 1.06;
+  const frame = new THREE.Group(); vault.add(frame);
+  for (const a of [-h, h]) for (const b of [-h, h]) {
+    const bx1 = new THREE.Mesh(barGeo, metal); bx1.position.set(0, a, b); frame.add(bx1);
+    const by = new THREE.Mesh(barGeo, metal); by.rotation.z = Math.PI/2; by.position.set(a, 0, b); frame.add(by);
+    const bz = new THREE.Mesh(barGeo, metal); bz.rotation.y = Math.PI/2; bz.position.set(a, b, 0); frame.add(bz);
+  }
+  frame.children.forEach(m => m.castShadow = true);
+  // corner caps
+  const capGeo = new THREE.SphereGeometry(0.11, 24, 16);
+  for (const x of [-h,h]) for (const y of [-h,h]) for (const z of [-h,h]) { const c = new THREE.Mesh(capGeo, metal); c.position.set(x,y,z); frame.add(c); }
+
+  // emerald one-time key inside
+  const em = new THREE.MeshStandardMaterial({ color:0x10b981, emissive:0x10b981, emissiveIntensity:1.4, roughness:0.25, metalness:0.3 });
+  const keyG = new THREE.Group();
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.075, 24, 64), em); bow.position.x = -0.42; keyG.add(bow);
+  const shaft = new THREE.Mesh(new RoundedBoxGeometry(0.78, 0.11, 0.11, 3, 0.04), em); shaft.position.x = 0.07; keyG.add(shaft);
+  [[0.3,-0.12,0.16],[0.42,-0.1,0.12]].forEach(([x,y,hh]) => { const t = new THREE.Mesh(new RoundedBoxGeometry(0.08, hh, 0.11, 2, 0.03), em); t.position.set(x, y, 0); keyG.add(t); });
+  vault.add(keyG);
+  const glow = new THREE.PointLight(0x10b981, 5, 4, 2); vault.add(glow);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 16), new THREE.MeshBasicMaterial({ color:0x34d399, transparent:true, opacity:0.08, depthWrite:false }));
+  vault.add(halo);
+
+  // bead rings = hash chains
+  const rings = [];
+  const silverBead = new THREE.MeshStandardMaterial({ color:0xe4e8ec, metalness:0.9, roughness:0.25 });
+  const emBead = new THREE.MeshStandardMaterial({ color:0x10b981, emissive:0x059669, emissiveIntensity:0.6, metalness:0.4, roughness:0.3 });
+  const beadGeo = new THREE.SphereGeometry(0.042, 16, 12);
+  const RING = [ { r:2.2, n:80, tilt:[0.42, 0, 0.18], mat:silverBead, sp:0.18 }, { r:2.46, n:90, tilt:[-0.32, 0, -0.5], mat:emBead, sp:-0.13 }, { r:2.72, n:100, tilt:[1.25, 0, 0.3], mat:silverBead, sp:0.09 } ];
+  const dummy = new THREE.Object3D();
+  RING.forEach(cfg => {
+    const holder = new THREE.Group(); holder.rotation.set(...cfg.tilt); scene.add(holder);
+    const spin = new THREE.Group(); holder.add(spin);
+    const inst = new THREE.InstancedMesh(beadGeo, cfg.mat, cfg.n); inst.castShadow = true;
+    for (let i = 0; i < cfg.n; i++) { const a = i / cfg.n * Math.PI * 2; dummy.position.set(Math.cos(a)*cfg.r, 0, Math.sin(a)*cfg.r); const s = (i % 6 === 0) ? 1.7 : 1; dummy.scale.setScalar(s); dummy.updateMatrix(); inst.setMatrixAt(i, dummy.matrix); }
+    spin.add(inst);
+    // faint orbit line
+    const pts = []; for (let i = 0; i <= 128; i++) { const a = i/128*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(a)*cfg.r, 0, Math.sin(a)*cfg.r)); }
+    holder.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: cfg.mat === emBead ? 0x10b981 : 0x9aa3ad, transparent:true, opacity:0.25 })));
+    rings.push({ holder, spin, cfg });
+  });
+
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  const stage = document.getElementById('stage');
+  stage.addEventListener('pointermove', e => { const b = stage.getBoundingClientRect(); tx = (e.clientX - b.left)/b.width - .5; ty = (e.clientY - b.top)/b.height - .5; });
+  stage.addEventListener('pointerleave', () => { tx = ty = 0; });
+
+  const vis = visibleFlag(canvas);
+  const resize = () => { fitRenderer(r, cam, canvas); const z = cam.aspect < 0.8 ? 17 : cam.aspect < 1.05 ? 15 : 12.2; cam.position.set(0, 0.9, z); cam.lookAt(0, -0.1, 0); }; resize(); addEventListener('resize', resize);
+  const heroEl = document.querySelector('.hero'); let heroH = heroEl.offsetHeight;
+  addEventListener('resize', () => { heroH = heroEl.offsetHeight; });
+  const clock = new THREE.Clock();
+  function render(){
+    const t = RM ? 1.2 : clock.getElapsedTime();
+    mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
+    const u = Math.min(1, Math.max(0, scrollY / (heroH * 0.7))); // unlock progress
+    vault.position.y = Math.sin(t * 0.9) * 0.08 + 0.1;
+    vault.rotation.y = t * 0.22 + mx * 0.6;
+    vault.rotation.x = -0.18 + my * 0.25;
+    keyG.rotation.y = -t * 0.6; keyG.rotation.z = Math.sin(t * 0.7) * 0.15;
+    halo.material.opacity = 0.06 + 0.04 * Math.sin(t * 2);
+    glow.intensity = 4 + Math.sin(t * 2) * 1.2 + u * 4;
+    shell.material.roughness = 0.06 - u * 0.04;
+    rings.forEach((rg, i) => {
+      rg.spin.rotation.y = t * rg.cfg.sp * (RM ? 0 : 1) + i;
+      const s = 1 + u * (0.03 + i * 0.025);
+      rg.holder.scale.setScalar(s);
+      rg.holder.position.y = vault.position.y;
+      rg.holder.rotation.x = rg.cfg.tilt[0] + my * 0.15 + u * (i - 1) * 0.25;
+    });
+    blob.material.opacity = 1 - (vault.position.y + 0.1) * 0.8;
+    r.render(scene, cam);
+  }
+  function loop(){ if (vis.v) render(); if (!RM) requestAnimationFrame(loop); }
+  render(); requestAnimationFrame(loop);
+  if (RM) addEventListener('scroll', render, { passive:true });
+}
+
+/* =================== WOTS 3D =================== */
+function initWots(){
+  const canvas = document.getElementById('wots');
+  const r = makeRenderer(canvas); r.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  const pm = new THREE.PMREMGenerator(r);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  const dl = new THREE.DirectionalLight(0xffffff, 1.2); dl.position.set(-4, 8, 6); scene.add(dl);
+
+  const N = 67, S = 16, sp = 0.2, size = 0.15;
+  const geo = new RoundedBoxGeometry(size, size, size, 2, 0.035);
+  const mat = new THREE.MeshStandardMaterial({ roughness:0.35, metalness:0.15 });
+  const mesh = new THREE.InstancedMesh(geo, mat, N * S); scene.add(mesh);
+  const W = (N - 1) * sp, Hh = (S - 1) * sp;
+  const base = new THREE.Color(0x2b323b), chk = new THREE.Color(0x343c46), revC = new THREE.Color(0x10b981), verC = new THREE.Color(0xc9d1d9), pkC = new THREE.Color(0xffffff), tmp = new THREE.Color();
+  const dummy = new THREE.Object3D();
+  // floor glow plane
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(W + 3, 4), new THREE.MeshBasicMaterial({ color:0x10b981, transparent:true, opacity:0.05 }));
+  fl.rotation.x = -Math.PI/2; fl.position.set(0, -Hh/2 - 0.2, 0); scene.add(fl);
+
+  let digits = [], t0 = performance.now();
+  const hex = '0123456789abcdef', dg = document.getElementById('dg');
+  const ph = [1,2,3,4].map(i => document.getElementById('p' + i));
+  function newDigest(){ digits = Array.from({ length:N }, () => Math.floor(Math.random() * 16)); let s = '0x'; for (let i = 0; i < 4; i++) s += hex[digits[i]]; s += '…'; for (let i = 60; i < 64; i++) s += hex[digits[i]]; dg.textContent = s; t0 = performance.now(); }
+  newDigest();
+
+  const vis = visibleFlag(canvas);
+  const resize = () => { fitRenderer(r, cam, canvas); const a = cam.aspect; cam.userData.dist = a < 1.2 ? 26 : a < 1.6 ? 21 : 17; };
+  resize(); addEventListener('resize', resize);
+  const clock = new THREE.Clock();
+  function render(){
+    const t = RM ? 0 : clock.getElapsedTime();
+    const el = RM ? 6 : (performance.now() - t0) / 1000;
+    const reveal = Math.min(1, Math.max(0, (el - 0.6) / 1.4)), verify = Math.min(1, Math.max(0, (el - 2.3) / 2.2)), pk = Math.min(1, Math.max(0, (el - 4.6) / 0.6));
+    const phase = el < 0.6 ? 0 : el < 2.3 ? 1 : el < 4.6 ? 2 : 3;
+    ph.forEach((p, i) => p.classList.toggle('on', i === phase));
+    for (let i = 0; i < N; i++) {
+      const d = digits[i], shown = reveal * N > i, vn = Math.floor(verify * (S - 1 - d) + 1e-6);
+      for (let j = 0; j < S; j++) {
+        const id = i * S + j; let c = i >= 64 ? chk : base, sc = 1, lift = 0;
+        if (shown && j === d) { c = revC; sc = 1.28; lift = 0.06; }
+        else if (shown && j > d && j <= d + vn) { tmp.copy(verC).lerp(pkC, (j - d) / (S - d)); c = tmp; }
+        if (j === S - 1 && shown && pk > 0) { c = tmp.copy(verC).lerp(revC.clone().lerp(pkC, .55), pk); sc = 1 + 0.2 * pk; lift = 0.04 * pk; }
+        dummy.position.set(i * sp - W / 2, j * sp - Hh / 2, lift);
+        dummy.scale.setScalar(sc); dummy.updateMatrix();
+        mesh.setMatrixAt(id, dummy.matrix); mesh.setColorAt(id, c);
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+    const D = cam.userData.dist || 17, a = Math.sin(t * 0.18) * 0.2;
+    cam.position.set(Math.sin(a) * D, 2.2 + Math.sin(t * 0.13) * 0.3, Math.cos(a) * D);
+    cam.lookAt(0, -0.1, 0);
+    r.render(scene, cam);
+    if (!RM && el > 6.6) newDigest();
+  }
+  function loop(){ if (vis.v) render(); if (!RM) requestAnimationFrame(loop); }
+  render(); requestAnimationFrame(loop);
+}
+
+try {
+  const test = document.createElement('canvas');
+  if (!(test.getContext('webgl2') || test.getContext('webgl'))) throw new Error('no webgl');
+  initVault(); initWots();
+} catch (e) {
+  console.warn('3D disabled:', e.message);
+  document.getElementById('stage').classList.add('no3d');
+  document.getElementById('vault').style.display = 'none';
+}
+</script>
+<script type="module" src="js/live.js"></script>
+</body>
+</html>

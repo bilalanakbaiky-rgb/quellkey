@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quellkey security & trust model</title>
+<meta name="description" content="What the Quellkey contracts can and cannot do, the threat model, what happens at the flip, how the seed is handled, known risks and the internal review.">
+<meta name="theme-color" content="#eceef0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://quellkey.xyz/security.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quellkey">
+<meta property="og:url" content="https://quellkey.xyz/security.html">
+<meta property="og:title" content="Quellkey security & trust model">
+<meta property="og:description" content="What the Quellkey contracts can and cannot do, the threat model, what happens at the flip, how the seed is handled, known risks and the internal review.">
+<meta property="og:image" content="https://quellkey.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quellkey security & trust model">
+<meta name="twitter:description" content="What the Quellkey contracts can and cannot do, the threat model, what happens at the flip, how the seed is handled, known risks and the internal review.">
+<meta name="twitter:image" content="https://quellkey.xyz/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.nav .links{gap:24px}
+.links a[aria-current]{color:var(--ink);font-weight:500}
+footer .cols a:hover{color:var(--ink)}
+@media (max-width:1080px){.nav .links{display:none}}
+@media (max-width:560px){:root{--gut:20px}.nav .wrap{gap:12px}.nav .soc{display:none}}
+
+.doc{padding:128px 0 96px}
+.doc .wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:64px}
+.toc{position:sticky;top:104px;align-self:start;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--ink-2)}
+.toc a:hover{color:var(--ink)}
+.body{max-width:760px;min-width:0}
+.body h1{font-weight:600;font-size:clamp(34px,5vw,48px);line-height:1.05;letter-spacing:-.04em;margin-top:16px}
+.body h2{font-weight:600;font-size:28px;letter-spacing:-.03em;margin-top:64px;scroll-margin-top:120px}
+.body h3{font-weight:600;font-size:18px;letter-spacing:-.02em;margin-top:28px}
+.body p,.body li{color:var(--ink-2);font-size:16px;line-height:1.7;margin-top:14px}
+.body ul,.body ol{padding-left:20px}
+.body b{color:var(--ink);font-weight:600}
+.body a.u{color:var(--em-d);border-bottom:1px solid var(--em-l)}
+.body a.u:hover{border-color:var(--em-d)}
+.body code{font:500 13px var(--mono);background:#fff;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;color:var(--ink);word-break:break-word}
+.body pre{margin-top:16px;padding:20px;border-radius:16px;background:var(--dark);color:var(--on-dark);font:400 13px/1.7 var(--mono);overflow-x:auto}
+.intro{font-size:18px!important;color:var(--ink-2)}
+.tblw{margin-top:20px;overflow-x:auto;border:1px solid var(--line-2);border-radius:16px;background:#fff;box-shadow:var(--sh)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+.tbl th,.tbl td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line-2);vertical-align:top;line-height:1.5}
+.tbl th{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);background:var(--bg-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td{color:var(--ink-2)}
+.tbl td b{color:var(--ink)}
+.no{color:#b91c1c;font-weight:600}
+.yes{color:var(--em-d);font-weight:600}
+.st{display:inline-block;background:var(--line-2);color:var(--ink-2);white-space:nowrap}
+.okbox{margin-top:20px;padding:16px 20px;border-radius:16px;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;font-size:15px}
+.okbox b{color:#064e3b}
+@media (max-width:900px){.doc{padding-top:132px}.doc .wrap{grid-template-columns:minmax(0,1fr)}.toc{display:none}.body h2{margin-top:48px}}
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk0b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk0c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk0b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk0b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk0b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk0b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk0b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk0b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk0b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk0b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk0b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk0b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk0b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk0b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk0b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk0c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk0c)"/></svg>Quellkey</a>
+    <nav class="links" aria-label="Main"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html" aria-current="page">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a></nav>
+    <div class="right">
+      <a class="soc" href="https://x.com/Quellkey" target="_blank" rel="noopener" aria-label="Quellkey on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z"/></svg></a><a class="soc" href="https://t.me/quellkey" target="_blank" rel="noopener" aria-label="Quellkey on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a><a class="btn btn-ink" href="app.html">Launch app</a>  <details class="mmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></summary><div class="mmenu-list"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html" aria-current="page">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a><span class="sep"></span><div class="soc2"><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></div></div></details><script>document.addEventListener("click",function(e){document.querySelectorAll("details.mmenu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+    </div>
+  </div>
+</header>
+<main class="doc">
+  <div class="wrap">
+    <nav class="toc" aria-label="On this page"><a href="#powers">What the contracts can do</a><a href="#check">Check it yourself</a><a href="#threats">Threat model</a><a href="#flip">At the flip</a><a href="#seed">Seed handling</a><a href="#risks">Known risks &amp; limits</a><a href="#review">Internal review</a><a href="#disclosure">Responsible disclosure</a><a href="#checklist">Safety checklist</a></nav>
+    <article class="body">
+      <span class="eyebrow"><i></i>Security &amp; trust model</span>
+      <h1>What you are trusting, and what you are not</h1>
+      <p class="intro">Quellkey is three small immutable contracts on Robinhood Chain and a static web app. This page lists what those contracts can and cannot do, who they defend against, where the limits are, and how to check every claim yourself.</p>
+      <div class="warnbox"><b>Unaudited.</b> The contracts have been tested and reviewed internally, but no external security firm has audited them yet. Treat v1 as experimental and only commit what you can afford to get wrong.</div>
+
+      <h2 id="powers">What the contracts can and cannot do</h2>
+      <p>There are three contracts: the <b>Alarm</b> (three discrete-log bounties and one public flag), the <b>Registry</b> (an append-only record of backup-key hashes) and the <b>VaultValidator</b> (an ERC-7579 validator module for smart accounts). None of them has an owner role.</p>
+      <div class="tblw"><table class="tbl">
+        <thead><tr><th>Power</th><th>Alarm</th><th>Registry</th><th>VaultValidator</th></tr></thead>
+        <tbody>
+          <tr><td><b>Owner or admin key</b></td><td class="no">None</td><td class="no">None</td><td class="no">None</td></tr>
+          <tr><td><b>Upgrade / proxy</b></td><td class="no">None</td><td class="no">None</td><td class="no">None</td></tr>
+          <tr><td><b>Pause switch</b></td><td class="no">None</td><td class="no">None</td><td class="no">None</td></tr>
+          <tr><td><b>Withdraw or move funds</b></td><td>None. Bounty ETH is paid only to a claim the contract verifies</td><td class="no">Holds none</td><td class="no">Holds none</td></tr>
+          <tr><td><b>Guardian</b></td><td>The role exists in the code, but mainnet set it to the burn address <code>0x…dEaD</code>, so nobody can use it</td><td>—</td><td>—</td></tr>
+          <tr><td><b>Delete or edit records</b></td><td>The flag can never be reset</td><td class="no">No delete. The first entry per account is never overwritten</td><td>Only the account itself can change its own data</td></tr>
+        </tbody>
+      </table></div>
+      <p>In detail, straight from the source in <code>chain/contracts</code>:</p>
+      <ul>
+        <li><b>Alarm.</b> Its settings (<code>seed</code>, <code>thresholdTier</code>, <code>revealDelay</code>, <code>guardian</code>) are <code>immutable</code>, fixed when it was deployed. Anyone can add bounty ETH with <code>fund(tier)</code>. ETH leaves the contract only one way: through <code>revealClaim</code> to whoever proves the secret key <code>k</code> of a challenge point, checked by the contract itself (k·G = Q). There is no withdrawal function. The flag (<code>tripped</code>) is set the first time a tier at or above <code>secp192r1</code> breaks, and no function can clear it.</li>
+        <li><b>Guardian.</b> The contract has a <code>guardianTrip()</code> that may raise the flag once and do nothing else. On mainnet the guardian is <code>0x000000000000000000000000000000000000dEaD</code>, an address no one holds a key for. The site's config names the same address as <code>NO_GUARDIAN</code>. In practice: <b>nobody, including the team, can trip the alarm by hand.</b></li>
+        <li><b>Registry.</b> It stores first, latest and count per account and emits a <code>Committed</code> event for every entry. Writes are only for the caller's own address, or for an ERC-7579 account by a validator module currently installed on it. Writes close for good once the alarm trips.</li>
+        <li><b>VaultValidator.</b> One contract serves every account. Only the account itself can set its owner, reset its backup key or flip itself. The owner may flip their own account at any time; anyone may flip an account <i>only after</i> the alarm has tripped. It never moves funds; it only answers "is this signature valid".</li>
+      </ul>
+
+      <h2 id="check">Check it yourself</h2>
+      <p>Don't take this page's word for it. The addresses below come from the site config, and the live values are read straight from Robinhood Chain when you open this page.</p>
+      <div class="tblw"><table class="tbl" id="liveTbl">
+        <thead><tr><th>Check</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td><b>Alarm</b></td><td id="adAlarm">—</td></tr>
+          <tr><td><b>Registry</b></td><td id="adRegistry">—</td></tr>
+          <tr><td><b>VaultValidator</b></td><td id="adVault">—</td></tr>
+          <tr><td><b>Alarm.guardian()</b></td><td id="lvGuardian">reading…</td></tr>
+          <tr><td><b>Alarm.tripped()</b></td><td id="lvTripped">reading…</td></tr>
+        </tbody>
+      </table></div>
+      <p class="src" id="lvNote">Values read from Robinhood Chain (4663) through a public RPC.</p>
+      <p>On the explorer you can read each contract's code and its read functions: <code>guardian()</code>, <code>tripped()</code>, <code>thresholdTier()</code>, <code>revealDelay()</code> and <code>totalBounty()</code> on the Alarm. Search the source for <code>onlyOwner</code>, <code>upgradeTo</code>, <code>pause</code> or <code>selfdestruct</code>: none of them is there.</p>
+
+      <h2 id="threats">Threat model</h2>
+      <h3>1 · A quantum attacker</h3>
+      <p>The attacker can derive an elliptic-curve private key from a public key. Every wallet that has sent a transaction has published its public key.</p>
+      <ul>
+        <li><b>What Quellkey does.</b> After the flip the vault refuses ECDSA signatures for the account and accepts only WOTS+ one-time signatures. WOTS+ is built only on <code>keccak256</code>; its security rests on the hash function, not on a curve. A stolen ECDSA key then no longer opens the account.</li>
+        <li><b>What it depends on.</b> The alarm has to trip, and accounts have to be flipped, <i>before</i> the attacker can break secp256k1. That's why the alarm uses smaller curves (secp160r1, secp192r1, secp224r1) as early warnings, and why breaking secp192r1 or higher trips it.</li>
+        <li><b>What it cannot stop.</b> Before the flip, the ECDSA owner controls everything, including uninstalling the module. An attacker who breaks a key before the flip can do the same. Other validators, executor modules or Safe owners are separate ways in, which Quellkey cannot close. Plain wallets (EOAs) can commit a dated record, but no contract can switch off an EOA's key.</li>
+      </ul>
+      <h3>2 · A classical attacker</h3>
+      <ul>
+        <li><b>Stealing the alarm bounty.</b> Claims use commit-reveal: the commitment binds the claimer's address, and the reveal waits 20 L1 blocks. A copied reveal fails with <code>NoCommit</code>.</li>
+        <li><b>Planting a challenge point.</b> The points are hashed from a public seed, and the Alarm's constructor re-checks every derivation step, including that every skipped counter really misses the curve. The deployer cannot pick a point whose key it knows.</li>
+        <li><b>Tripping the alarm falsely.</b> Not possible by hand: there is no usable guardian. The flag goes up only when the contract itself verifies a solved bounty at the threshold tier or above.</li>
+        <li><b>Burning someone's one-time keys.</b> Only the account itself may advance its key chain (<code>validateUserOp</code> rejects calls where the sender is not the account), so nobody can replay a signature from the mempool to waste a key.</li>
+        <li><b>Signature tricks.</b> High-s (malleated) ECDSA signatures are rejected through OpenZeppelin's ECDSA library. One-time keys are bound to chain, vault contract, account and index, so a signature made for another chain or contract does not verify here.</li>
+        <li><b>Stealing your seed.</b> Before the flip, the seed alone cannot move funds. After the flip, the seed <i>is</i> the account. Store it like a seed phrase.</li>
+      </ul>
+      <h3>3 · Phishing and fake tokens</h3>
+      <ul>
+        <li>Fake sites, fake "rescue" or "validation" pages, and DMs posing as the team are the most likely way to lose funds. Quellkey never needs your seed: it's used only in your own browser, on <b>quellkey.xyz</b>.</li>
+        <li>Fake $QUELL tokens with the same name will appear. There is only one official contract address, and it is shown on <a class="u" href="token.html">the $QUELL page</a> and posted by <a class="u" href="https://x.com/Quellkey" target="_blank" rel="noopener">@Quellkey</a>.</li>
+        <li>The token has no role in the contracts' security. Holding, buying or selling it changes nothing about your backup key.</li>
+      </ul>
+      <h3>4 · A lost seed</h3>
+      <ul>
+        <li><b>Before the flip:</b> nothing is lost yet. A smart account can set a new backup key with <code>resetBackupKey</code>, which starts again at key index 0 and appends the new hash to the Registry. An EOA can append a new hash with <code>rotate</code>.</li>
+        <li><b>After the flip:</b> the seed is the only key. There is no recovery, no admin and no support desk that can restore access. That's why the app makes you re-type part of the seed before it lets you commit.</li>
+        <li>Once the alarm has tripped, the Registry is closed and no new backup keys can be added.</li>
+      </ul>
+
+      <h2 id="flip">What happens at the flip</h2>
+      <ol>
+        <li><b>The alarm trips.</b> Someone reveals the secret key of the secp192r1 or secp224r1 point, the Alarm checks it, pays the bounty and sets <code>tripped = true</code>, permanently. (Breaking secp160r1 pays its bounty but does not trip the alarm.)</li>
+        <li><b>The Registry closes.</b> From that block on, no new commitments are accepted.</li>
+        <li><b>Accounts are flipped.</b> Flipping is a separate transaction: the vault never reads the alarm while it validates. Once the alarm has tripped, anyone may call <code>flipFor</code> or <code>flipForMany</code>. The keeper does this in batches, but it is permissionless, so anyone can run a backup keeper. Owners may also flip their own account at any time, before or after a trip. Accounts without a backup key are skipped, because flipping them would lock them for good.</li>
+        <li><b>ECDSA stops working.</b> A flipped account accepts only a 2,176-byte one-time signature, and each one names the hash of the next key. ERC-1271 (off-chain signatures such as permits, off-chain orders and sign-in) always returns invalid after the flip.</li>
+        <li><b>You move funds with the seed.</b> The <a class="u" href="app.html#vault">Rescue panel</a> checks your seed against the key the vault expects, runs a dry run with a throwaway key, signs once, and sends the operation to the ERC-4337 EntryPoint from any connected wallet. That wallet pays the gas and does not need to be quantum-safe.</li>
+      </ol>
+      <p>A flip is permanent. There is no "un-flip".</p>
+
+      <h2 id="seed">Seed handling</h2>
+      <p>Here is exactly what the app does with your backup seed (see <code>site/js/app.js</code> and <code>site/js/wots.js</code>):</p>
+      <ol>
+        <li><b>Generated in your browser.</b> The seed is 32 fresh random bytes from the browser's cryptographic random generator (<code>randomBytes(32)</code> via ethers.js). It is not derived from your wallet key and is never sent to a server.</li>
+        <li><b>Shown once.</b> It's displayed as 8 groups of 8 hex characters. You can copy it or download it as a small text file. Move that file offline.</li>
+        <li><b>You prove the backup.</b> Before you can commit, the app asks for two randomly chosen groups and refuses to go on if they don't match.</li>
+        <li><b>Only a hash goes onchain.</b> Your browser derives the WOTS+ one-time public key for key index 0 and hashes it. That 32-byte hash is all that's sent: to the Registry with <code>commit</code> or <code>rotate</code>, or in the vault's install data.</li>
+        <li><b>Bound to one place.</b> The key is bound to chain id, vault contract, account and key index. The same seed used on another chain or for another account gives unrelated keys.</li>
+        <li><b>Not stored by the app.</b> The app does not save the seed in the browser. The rescue panel saves only the hash of an operation it signed for each key index, so it can refuse to sign a second, different operation with the same one-time key.</li>
+      </ol>
+      <p>The app is a static page: the code that touches your seed runs in your browser, and you can read it in the page source.</p>
+
+      <h2 id="risks">Known risks &amp; limits</h2>
+      <ul>
+        <li><b>No external audit yet.</b> The parts that need one most are <code>WOTSPlus.recoverPkHash</code> (inline assembly), the <code>ShortWeierstrass</code> curve library and <code>VaultValidator.validateUserOp</code>. An external audit is the first item on the <a class="u" href="roadmap.html">roadmap</a>.</li>
+        <li><b>One-time key reuse.</b> A WOTS+ key may sign once. If the same key index signs two different operations, anyone who saw both signatures can forge a third. The rescue panel enforces one operation per index and re-sends the same operation if it didn't land. Don't sign with your seed in any other tool.</li>
+        <li><b>Keeper liveness.</b> The vault doesn't flip itself when the alarm trips; someone has to send the flip transaction. If the official keeper is down, accounts stay on ECDSA until someone else flips them. The mitigation: flipping is permissionless after a trip, anyone can run a keeper, and you can always flip your own account.</li>
+        <li><b>A quiet break.</b> With no guardian, the alarm trips only when someone claims a bounty. If curve keys were broken quietly and nobody claimed one, nothing would trip early. The bounties are there to make claiming the better deal, and their size is public onchain.</li>
+        <li><b>Quellkey must be the only way in.</b> Remove every other validator after installing, use no executor modules that have their own sign-in, and don't rely on it on a Safe: Safe owners can sign <code>execTransaction</code> directly, outside ERC-4337.</li>
+        <li><b>Tested accounts.</b> The ERC-7579 reference account and ZeroDev Kernel v3.0 and v3.1 (with Quellkey as root validator) passed the full life on Robinhood testnet against the real EntryPoint v0.7. Nexus has not been tested onchain.</li>
+        <li><b>Plain wallets.</b> An EOA can commit a dated backup hash, but no contract can switch off an EOA's ECDSA key. Full protection needs a smart account with the vault installed.</li>
+        <li><b>After the flip:</b> off-chain signatures stop working, and every operation carries a 2,176-byte signature that needs a verification gas limit of at least 350k (the rescue panel sets 400k). No bundler is assumed on Robinhood Chain; the rescue panel calls the EntryPoint directly.</li>
+      </ul>
+
+      <h2 id="review">Internal review summary</h2>
+      <p>Before deploy, the people who wrote the code reviewed it themselves: line-by-line reading, Slither 0.11.6, unit tests, randomised (fuzz) tests, and end-to-end tests against the real ERC-4337 v0.7 EntryPoint and the ERC-7579 reference account, with opcode traces checked against the ERC-7562 rules bundlers enforce. Scope: <code>Alarm.sol</code>, <code>Registry.sol</code>, <code>VaultValidator.sol</code>, <code>WOTSPlus.sol</code>, <code>ShortWeierstrass.sol</code> and the JavaScript signer. <b>This is a self-review, not an audit.</b></p>
+      <div class="tblw"><table class="tbl">
+        <thead><tr><th>#</th><th>Severity</th><th>Finding</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>F1</td><td><span class="st r">High</span></td><td>The Registry broke the ERC-4337 validation rules (block time and a growing list during account creation), so bundlers would have rejected those deploys.</td><td><span class="st g">Fixed</span> first/latest/count per account; dates come from events</td></tr>
+          <tr><td>F2</td><td><span class="st r">High</span></td><td>A one-time key was bound only to the account address, so the same seed on two chains could sign twice with one key.</td><td><span class="st g">Fixed</span> bound to chain, vault and account</td></tr>
+          <tr><td>F3</td><td><span class="st y">Medium</span></td><td>The module couldn't be installed while an account was being created.</td><td><span class="st g">Fixed</span> key set in the first operation; no key = never flipped</td></tr>
+          <tr><td>F4</td><td><span class="st r">High</span></td><td>Other validators, executors or Safe owners bypass Quellkey.</td><td><span class="st y">Design limit</span> documented in app and docs</td></tr>
+          <tr><td>F5</td><td><span class="st y">Medium</span></td><td>Signing two different messages with one key index allows forgery.</td><td><span class="st g">Handled in app</span> one signature per index</td></tr>
+          <tr><td>F6</td><td><span class="st">Info</span></td><td>ERC-1271 is off after the flip.</td><td>Documented</td></tr>
+          <tr><td>F7</td><td><span class="st">Info</span></td><td>Gas: WOTS check about 85–165k, full post-flip operation about 250k, deploy plus key about 430k.</td><td>Documented</td></tr>
+          <tr><td>F8</td><td><span class="st">Info</span></td><td>Slither results.</td><td>All reviewed, benign</td></tr>
+          <tr><td>F9</td><td><span class="st">Info</span></td><td>Alarm: front-running, reentrancy, refused payouts, planted points.</td><td>Covered and tested</td></tr>
+          <tr><td>F10</td><td><span class="st">Info</span></td><td>Before the flip, the ECDSA owner controls everything. Mainnet has no guardian.</td><td>By design</td></tr>
+          <tr><td>F11</td><td><span class="st">Info</span></td><td>ECDSA malleability (high s).</td><td>Rejected, tested</td></tr>
+        </tbody>
+      </table></div>
+      <p>Still open from that review: an external audit, onchain tests on Nexus and Safe7579 accounts, and a public bundler on Robinhood Chain (the rescue panel works without one). The full write-up is summarised in the <a class="u" href="docs.html#security">docs</a>.</p>
+
+      <h2 id="disclosure">Responsible disclosure</h2>
+      <p>If you find a vulnerability in the contracts, the app or the site, please tell us privately before you share it anywhere else.</p>
+      <ul>
+        <li><b>Contact:</b> send a DM to <a class="u" href="https://x.com/Quellkey" target="_blank" rel="noopener">@Quellkey on X</a>, or message us on <a class="u" href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram (t.me/quellkey)</a>. Ask for a private channel first and keep exploit details out of public chats.</li>
+        <li><b>Include:</b> the contract or page involved, what an attacker could do, and the steps to reproduce it (a testnet transaction or a script is ideal).</li>
+        <li><b>Please don't</b> exploit an issue against other people's accounts, or publish it before there has been time to warn users.</li>
+        <li>The contracts are immutable, so a bug can't be patched in place.</li>
+      </ul>
+      <p>Note the direction: <b>you</b> can DM us. We will never DM you first.</p>
+
+      <h2 id="checklist">User safety checklist</h2>
+      <div class="okbox">
+        <ul>
+          <li><b>Official links only:</b> quellkey.xyz · x.com/Quellkey · t.me/quellkey. Bookmark the site and type it yourself.</li>
+          <li><b>The team never DMs first.</b> Anyone who messages you first claiming to be Quellkey support is not.</li>
+          <li><b>No one needs your seed.</b> Not the team, not a "validator", not a rescue service. The seed is only ever typed into the app on quellkey.xyz, in your own browser.</li>
+          <li><b>No airdrops, no "verify your wallet" links.</b> Quellkey doesn't run any.</li>
+          <li><b>Check contract addresses</b> against this page and the explorer before you approve anything.</li>
+          <li><b>Check the $QUELL contract address</b> on the <a class="u" href="token.html">$QUELL page</a>. Same name ≠ same token.</li>
+          <li><b>Back up the seed offline</b> and prove it in the app. After the flip, it's the only key.</li>
+          <li><b>Make Quellkey the only validator</b> on your smart account, and don't use it on a Safe.</li>
+          <li><b>Start small.</b> The code is unaudited.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</main>
+<footer><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="index.html">Quellkey</a><p class="about">A post-quantum backup key for any wallet. Committed today, switched on when the alarm trips.</p></div>
+    <div><h5>Site</h5><ul><li><a href="index.html">Product</a></li><li><a href="app.html">Launch app</a></li><li><a href="docs.html">Docs</a></li><li><a href="faq.html">FAQ</a></li></ul></div>
+    <div><h5>Trust</h5><ul><li><a href="security.html">Security &amp; trust model</a></li><li><a href="proof.html">Proof</a></li><li><a href="roadmap.html">Roadmap</a></li><li><a href="token.html">$QUELL</a></li></ul></div>
+    <div><h5>Official</h5><ul><li><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a></li><li><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram · t.me/quellkey</a></li><li><a href="https://quellkey.xyz">quellkey.xyz</a></li></ul></div>
+  </div>
+  <div class="base"><span>Robinhood Chain · 4663</span><span>Unaudited. Not financial advice.</span></div>
+</div></footer>
+<script type="module">
+import { NET, NO_GUARDIAN, CHAIN_ID } from "./js/config.js";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const addrLink = (a) => NET.explorer ? `<a class="u" href="${NET.explorer}/address/${a}" target="_blank" rel="noopener"><code>${esc(a)}</code></a>` : `<code>${esc(a)}</code>`;
+const C = NET.contracts || {};
+[["adAlarm", C.alarm], ["adRegistry", C.registry], ["adVault", C.vault]].forEach(([id, a]) => { $(id).innerHTML = a ? addrLink(a) : "not deployed"; });
+
+async function call(to, data) {
+  const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to, data }, "latest"] });
+  for (const url of [NET.rpc, NET.rpcProxy].filter(Boolean)) {
+    try {
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body });
+      const j = await r.json();
+      if (j.result) return j.result;
+    } catch { /* try the next endpoint */ }
+  }
+  throw new Error("rpc");
+}
+(async () => {
+  if (!C.alarm) { $("lvGuardian").textContent = $("lvTripped").textContent = "not deployed"; return; }
+  try {
+    const [g, t] = await Promise.all([call(C.alarm, "0x452a9320"), call(C.alarm, "0x9d7a5e12")]);
+    const guardian = "0x" + g.slice(-40);
+    const none = guardian.toLowerCase() === NO_GUARDIAN.toLowerCase();
+    $("lvGuardian").innerHTML = `${addrLink(guardian)} <span class="st ${none ? "g" : "y"}">${none ? "burn address · no guardian" : "guardian set"}</span>`;
+    const tripped = BigInt(t) !== 0n;
+    $("lvTripped").innerHTML = `<code>${tripped}</code> <span class="st ${tripped ? "r" : "g"}">${tripped ? "tripped" : "armed"}</span>`;
+    $("lvNote").textContent = `Read live from ${NET.name} (${CHAIN_ID}) just now.`;
+  } catch {
+    $("lvGuardian").textContent = $("lvTripped").textContent = "could not reach the RPC";
+    $("lvNote").textContent = "Live read failed. Open the Alarm on the explorer and call guardian() and tripped() there.";
+  }
+})();
+</script>
+</body>
+</html>

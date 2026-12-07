@@ -1,0 +1,71 @@
+{
+  "note": "TESTNET ONLY. Kernel compat run; seeds control testnet dust.",
+  "accounts": {
+    "kernel-v3.0": {
+      "account": "0xa76694830117321B45eD0D5838Dd68949c3AaaB4",
+      "owner": "0x97e565a465953F9FF0D988c07fcDB805D2eaB5d2",
+      "results": {
+        "probe": {
+          "root": "ok",
+          "vtype": "FailedOpWithRevert(0, AA23 reverted, 0x682a6e7c)"
+        },
+        "layout": "root",
+        "deploy + resetBackupKey": {
+          "gas": 446801,
+          "tx": "0xccc3ebd0dc1428757227cd8db412912f1995d6bd0ff65f709e247c9d270a2a3f"
+        },
+        "ECDSA transfer": {
+          "gas": 180672,
+          "tx": "0x7cea49c52b320f64c8c50bc208d1809a7677f5b67e2b000fa55a6a9b81f7202e"
+        },
+        "ecdsaAfterFlip": "refused: FailedOp(0, AA24 signature error)",
+        "WOTS index 0": {
+          "gas": 285098,
+          "tx": "0xf4d4f005ef7f3702f5176b823ab8ff60477c8204c67fd7d452810c9bac1ad653"
+        },
+        "WOTS index 1": {
+          "gas": 287183,
+          "tx": "0x99277bcf71d69bcf09ccb4f7e2ae3ce9a2161775ed7afe52a203535e1820bab7"
+        },
+        "reusedIndex": "refused: FailedOp(0, AA24 signature error)",
+        "keyIndex": 2
+      }
+    },
+    "kernel-v3.1": {
+      "account": "0xf539af858B9CF8aE68515391A3021E1e06AA81e8",
+      "owner": "0xeF1F0C1Ffb02342dfe93806EC923307f7CDaA26b",
+      "results": {
+        "probe": {
+          "root": "ok",
+          "vtype": "FailedOpWithRevert(0, AA23 reverted, 0x682a6e7c)"
+        },
+        "layout": "root",
+        "deploy + resetBackupKey": {
+          "gas": 448898,
+          "tx": "0xb39083cb2f243984b842970296f2afedfbebbdc4fa4aa4cb16ae969d0c36cc96"
+        },
+        "ECDSA transfer": {
+          "gas": 180760,
+          "tx": "0x42f093da5435513590cc8b694570c5c4aa57507fb4dedc9cd82975fd28546721"
+        },
+        "ecdsaAfterFlip": "refused: FailedOp(0, AA24 signature error)",
+        "WOTS index 0": {
+          "gas": 293526,
+          "tx": "0x3c75d7b6c244a0a63a5e3ddcece89774a711ee2e3950583b833efbd3e9b52538"
+        },
+        "WOTS index 1": {
+          "gas": 287271,
+          "tx": "0xec21b31b76eda7628ec09ed8ef35924eb931fb865094bf53364a136732d87ede"
+        },
+        "reusedIndex": "refused: FailedOp(0, AA24 signature error)",
+        "keyIndex": 2
+      }
+    }
+  },
+  "contracts": {
+    "alarm": "0x90A8bD0dc5FC1E377879B55b2353E59F82b361E6",
+    "registry": "0xF055FE8c3b35b67f556edE3AeB78B90aC7d1B9aA",
+    "vault": "0xda6d1CC5982DEfA5733C43c5499E96700511Bc57",
+    "kernel31Factory": "0xebB18dBD1432D8b51002d495cC7cDe02ab04eD11"
+  }
+}

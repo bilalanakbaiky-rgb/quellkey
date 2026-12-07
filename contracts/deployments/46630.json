@@ -1,0 +1,66 @@
+{
+  "chainId": 46630,
+  "network": "testnet",
+  "deployedAt": "2026-12-06T11:43:02.002Z",
+  "deployer": "0x1Ed94395377875ECd6D10E441c5e2a9b3Eab584d",
+  "startBlock": 161722629,
+  "contracts": {
+    "Alarm": {
+      "address": "0xfa7086233015C6Fa3E73D074dc62B85af28aEee3",
+      "args": [
+        "0x448e66b977a7452060ba7374c913f1a9cd071af14c88c250ddb4013dc3cdd1e2",
+        "1",
+        "20",
+        "0x1Ed94395377875ECd6D10E441c5e2a9b3Eab584d",
+        "0xe5be26821b42a4592fd0a4bb228878ae4aabbf8f,0x7f00c5506d91a63b210a810c8af765219ddd3dd005298e35,0xd2cceedeae0cae8ac8f931ce767fb8215923208b1b9e539bda29118e",
+        "0x674eb17d11a6f167c1d6f5a82ba907ee57360153,0x33e961ceb5e258b3e6a01e2b7a8921d03380509e9ea788aa,0x7496490d0bc9a110fe3b457a982b96cb6c3e330e0fc26830bd0162bd",
+        "0,5,0"
+      ]
+    },
+    "Registry": {
+      "address": "0x49902BD1c49CeEaB88D8231cF762d711de5018ac",
+      "args": [
+        "0xfa7086233015C6Fa3E73D074dc62B85af28aEee3"
+      ]
+    },
+    "VaultValidator": {
+      "address": "0xab75827a73a333A250A4bb70b32f6070B6B157f5",
+      "args": [
+        "0xfa7086233015C6Fa3E73D074dc62B85af28aEee3",
+        "0x49902BD1c49CeEaB88D8231cF762d711de5018ac"
+      ],
+      "block": 161722657
+    }
+  },
+  "alarm": {
+    "seed": "0x448e66b977a7452060ba7374c913f1a9cd071af14c88c250ddb4013dc3cdd1e2",
+    "thresholdTier": 1,
+    "revealDelay": 20,
+    "guardian": "0x1Ed94395377875ECd6D10E441c5e2a9b3Eab584d",
+    "points": [
+      {
+        "tier": 0,
+        "curve": "secp160r1",
+        "counter": 0,
+        "qx": "0xe5be26821b42a4592fd0a4bb228878ae4aabbf8f",
+        "qy": "0x674eb17d11a6f167c1d6f5a82ba907ee57360153"
+      },
+      {
+        "tier": 1,
+        "curve": "secp192r1",
+        "counter": 5,
+        "qx": "0x7f00c5506d91a63b210a810c8af765219ddd3dd005298e35",
+        "qy": "0x33e961ceb5e258b3e6a01e2b7a8921d03380509e9ea788aa"
+      },
+      {
+        "tier": 2,
+        "curve": "secp224r1",
+        "counter": 0,
+        "qx": "0xd2cceedeae0cae8ac8f931ce767fb8215923208b1b9e539bda29118e",
+        "qy": "0x7496490d0bc9a110fe3b457a982b96cb6c3e330e0fc26830bd0162bd"
+      }
+    ]
+  },
+  "funded": [],
+  "entryPoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
+}

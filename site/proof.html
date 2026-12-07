@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quellkey proof of work — verify what was built</title>
+<meta name="description" content="Everything Quellkey has built and done, with evidence: mainnet contracts, source verification, live onchain checks, the public seed, 35 tests, testnet runs and the internal security review.">
+<meta name="theme-color" content="#eceef0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://quellkey.xyz/proof.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quellkey">
+<meta property="og:url" content="https://quellkey.xyz/proof.html">
+<meta property="og:title" content="Quellkey proof of work — don't trust, verify">
+<meta property="og:description" content="Mainnet contracts, source verification, live onchain checks, the public seed, tests and testnet runs. Every claim has a link you can check.">
+<meta property="og:image" content="https://quellkey.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quellkey proof of work — don't trust, verify">
+<meta name="twitter:description" content="Mainnet contracts, source verification, live onchain checks, the public seed, tests and testnet runs. Every claim has a link you can check.">
+<meta name="twitter:image" content="https://quellkey.xyz/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.pf{padding:128px 0 0}
+.pf .sec{padding-top:96px;scroll-margin-top:72px}
+.pf h1{font-weight:600;font-size:clamp(44px,6vw,84px);line-height:1;letter-spacing:-.045em;margin-top:20px}
+.pf h1 .em{color:var(--em)}
+.pf .lead{max-width:680px}
+.pf h3{font-weight:600;font-size:20px;letter-spacing:-.02em}
+.pf p.t{color:var(--ink-2);font-size:16px;line-height:1.7;margin-top:14px;max-width:760px}
+.pf p.t b{color:var(--ink);font-weight:600}
+.pf code{font:500 12.5px var(--mono);background:#fff;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;color:var(--ink);word-break:break-all}
+.pf pre{margin-top:16px;padding:20px;border-radius:16px;background:var(--dark);color:var(--on-dark);font:400 13px/1.7 var(--mono);overflow-x:auto}
+.pf a.u{border-bottom:1px solid var(--line);color:var(--ink)}
+.pf a.u:hover{border-color:var(--ink)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);margin-top:48px}
+.strip .c{padding:24px 28px;border-left:1px solid var(--line-2)}
+.strip .c:first-child{border-left:0}
+.strip .k{font:500 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.strip .v{font-weight:600;font-size:40px;line-height:1;letter-spacing:-.045em;margin-top:12px}
+.strip .v small{font-size:18px;color:var(--ink-3);letter-spacing:-.02em;margin-left:4px}
+.strip p{color:var(--ink-2);font-size:13px;margin-top:8px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.jump a{font:500 12px var(--mono);padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.6);color:var(--ink-2)}
+.jump a:hover{color:var(--ink);border-color:var(--ink-3)}
+.tbl{margin-top:24px;overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+.tbl th{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:14px 20px;border-bottom:1px solid var(--line-2);white-space:nowrap}
+.tbl td{padding:14px 20px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td b{color:var(--ink);font-weight:600}
+.tbl .m{font:500 12.5px var(--mono);color:var(--ink)}
+.tbl a.l{font:500 12.5px var(--mono);color:var(--ink);border-bottom:1px solid var(--line)}
+.tbl a.l:hover{border-color:var(--ink)}
+.tbl .sub{display:block;font:400 11px var(--mono);color:var(--ink-3);margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.badge.g{background:var(--em-l);color:var(--em-d)}
+.badge.y{background:#fef3c7;color:#92400e}
+.badge.r{background:#fee2e2;color:#b91c1c}
+.badge.n{background:var(--bg-2);color:var(--ink-2);border:1px solid var(--line-2)}
+.chk{list-style:none}
+.chk li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 24px;border-top:1px solid var(--line-2)}
+.chk li:first-child{border-top:0}
+.chk .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--sans);background:var(--bg-2);color:var(--ink-3);border:1px solid var(--line-2)}
+.chk li.ok .ic{background:var(--em);color:#fff;border-color:var(--em)}
+.chk li.bad .ic{background:var(--red);color:#fff;border-color:var(--red)}
+.chk .lb{font-weight:600;font-size:15px;color:var(--ink)}
+.chk .ex{font:400 12px/1.6 var(--mono);color:var(--ink-3);margin-top:4px;word-break:break-all}
+.chk .val{font:500 12px/1.6 var(--mono);color:var(--ink-2);margin-top:2px;word-break:break-all}
+.chk li.ok .val{color:var(--em-d)}
+.chk li.bad .val{color:#b91c1c}
+.chk .ck{font:500 12px var(--mono);white-space:nowrap;color:var(--ink-2);border-bottom:1px solid var(--line)}
+.chk .ck:hover{color:var(--ink)}
+.chkhd{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 24px;border-bottom:1px solid var(--line-2)}
+.chkhd .st{font:500 12px var(--mono);color:var(--ink-3)}
+.chkerr{display:none;margin:0 24px 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+.box{padding:28px 32px}
+.box p,.box li{color:var(--ink-2);font-size:15px;line-height:1.65;margin-top:10px}
+.box ul,.box ol{padding-left:20px}
+.box .k{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.tests{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.tests .box h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 15px var(--mono);letter-spacing:0}
+.tests .box h3 span{font:500 12px var(--mono);color:var(--em-d)}
+.tests h4{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-top:20px}
+.tests ul{list-style:none;padding:0}
+.tests li{position:relative;padding-left:20px;font-size:14px;line-height:1.5;margin-top:8px}
+.tests li::before{content:"✓";position:absolute;left:0;top:0;color:var(--em-d);font-weight:700}
+.tests li.gas{padding-left:20px;font:400 12px var(--mono);color:var(--ink-3)}
+.tests li.gas::before{content:"⛽";font-size:11px}
+.runs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.runs .box .tl{list-style:none;padding:0;margin-top:12px}
+.runs .box .tl li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line-2);margin:0;font-size:14px}
+.runs .box .tl li:first-child{border-top:0}
+.runs .box .tl a{font:500 12px var(--mono);color:var(--ink);border-bottom:1px solid var(--line);white-space:nowrap}
+.runs .box .tl .no{font:500 12px var(--mono);color:#b91c1c;white-space:nowrap}
+.sev{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.sev.h{color:#b91c1c}.sev.md{color:#b45309}.sev.i{color:var(--ink-3)}
+.jury{margin-top:24px;padding:40px 32px;border:2px dashed var(--line);border-radius:var(--r-l);background:rgba(255,255,255,.5);text-align:center}
+.jury #jury-results{font:500 14px var(--mono);color:var(--ink-2)}
+.tline{list-style:none;margin-top:32px;border-left:2px solid var(--line);padding-left:0}
+.tline li{position:relative;padding:0 0 28px 32px}
+.tline li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--em);box-shadow:0 0 0 4px var(--bg-2)}
+.tline li.next::before{background:#fff;border:2px solid var(--ink-3)}
+.tline .d{font:500 12px var(--mono);letter-spacing:.06em;color:var(--em-d)}
+.tline li.next .d{color:var(--ink-3)}
+.tline h4{font-weight:600;font-size:16px;margin-top:4px;letter-spacing:-.01em}
+.tline p{color:var(--ink-2);font-size:14px;margin-top:4px;max-width:720px}
+@media (max-width:1000px){.tests,.runs{grid-template-columns:1fr 1fr}}
+@media (max-width:900px){.links{display:none}.strip{grid-template-columns:1fr 1fr}.strip .c:nth-child(3){border-left:0}.strip .c:nth-child(n+3){border-top:1px solid var(--line-2)}.grid2{grid-template-columns:1fr}}
+@media (max-width:640px){.pf{padding-top:104px}.tests,.runs{grid-template-columns:1fr}.box{padding:24px 20px}.strip .c{padding:20px}.strip .v{font-size:32px}.chk li{grid-template-columns:24px minmax(0,1fr);padding:16px}.chk li .ck{grid-column:2}.tbl th,.tbl td{padding:12px 14px}}
+@media (max-width:760px){.pf .card,.pf .card *{min-width:0}.pf code{word-break:break-all;overflow-wrap:anywhere}.pf .card{max-width:100%}}
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk0b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk0c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk0b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk0b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk0b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk0b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk0b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk0b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk0b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk0b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk0b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk0b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk0b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk0b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk0b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk0c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk0c)"/></svg>Quellkey</a>
+    <nav class="links" aria-label="Main"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html" aria-current="page">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a></nav>
+    <div class="right">
+      <a class="soc" href="https://x.com/Quellkey" target="_blank" rel="noopener" aria-label="Quellkey on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z"/></svg></a><a class="soc" href="https://t.me/quellkey" target="_blank" rel="noopener" aria-label="Quellkey on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a><a class="btn btn-ink" href="app.html">Launch app</a>  <details class="mmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></summary><div class="mmenu-list"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html" aria-current="page">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a><span class="sep"></span><div class="soc2"><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></div></div></details><script>document.addEventListener("click",function(e){document.querySelectorAll("details.mmenu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+    </div>
+  </div>
+</header>
+
+<main class="pf">
+  <!-- 1. Hero -->
+  <section class="wrap" id="top">
+    <span class="eyebrow"><i></i>Proof of work</span>
+    <h1>Don't trust.<br><span class="em">Verify.</span></h1>
+    <p class="lead">Everything below was actually built and done, and every claim comes with a link you can check yourself: the contracts on Robinhood Chain, their verified source, a live read of their state, the public seed, the test suite and the testnet runs.</p>
+    <div class="warnbox"><b>Unaudited.</b> The contracts are tested and were reviewed internally, but no external audit has been done yet. Only commit what you can afford to get wrong.</div>
+    <div class="card strip">
+      <div class="c"><div class="k">Contracts deployed</div><div class="v">3</div><p>Alarm, Registry, VaultValidator on mainnet 4663</p></div>
+      <div class="c"><div class="k">Source verified</div><div class="v">3<small>/ 3</small></div><p>Sourcify: 2 exact match, 1 partial match</p></div>
+      <div class="c"><div class="k">Tests passing</div><div class="v">35<small>/ 35</small></div><p>Unit, fuzz and real EntryPoint tests</p></div>
+      <div class="c"><div class="k">Admin keys</div><div class="v">0</div><p>No owner, no upgrade, no pause, no guardian</p></div>
+    </div>
+    <nav class="jump" aria-label="On this page"><a href="#contracts">Contracts</a><a href="#live">Live checks</a><a href="#seed">Seed</a><a href="#tests">Tests</a><a href="#testnet">Testnet runs</a><a href="#review">Security review</a><a href="#ai-review">AI review</a><a href="#timeline">Timeline</a></nav>
+  </section>
+
+  <!-- 2. Deployed contracts -->
+  <section class="sec wrap" id="contracts">
+    <span class="eyebrow"><i></i>Mainnet · chain 4663</span>
+    <h2 class="h">Deployed contracts. <span>Three, immutable, from one fresh key.</span></h2>
+    <p class="t">Deployed on 2026-12-06 by <a class="u mono" href="https://robinhoodchain.blockscout.com/address/0xD896e6a01de0e40e91D2F645dEf053cB962F80f1" target="_blank" rel="noopener">0xD896…80f1</a>. That deployer has sent exactly three transactions, nonces 0, 1 and 2: these three deploys.</p>
+    <div class="card tbl">
+      <table>
+        <thead><tr><th>Contract</th><th>Address</th><th>Deploy tx</th><th>Block</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>Alarm</b><span class="sub">bounties + flag</span></td>
+            <td><a class="l" href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485" target="_blank" rel="noopener">0xe905FDc1…ae0485</a></td>
+            <td><a class="l" href="https://robinhoodchain.blockscout.com/tx/0xc2acba5f308b5d58d71b04b9b643e9d1ef4300200dbc704a51619c65ff779ec6" target="_blank" rel="noopener">0xc2acba5f…779ec6</a></td>
+            <td class="m">131,539,767</td>
+            <td><span class="badge g">Exact match</span><span class="sub"><a class="l" href="https://repo.sourcify.dev/4663/0xe905FDc191f36bDc9839192497205662D5ae0485" target="_blank" rel="noopener">Sourcify</a></span></td>
+          </tr>
+          <tr>
+            <td><b>Registry</b><span class="sub">backup key commitments</span></td>
+            <td><a class="l" href="https://robinhoodchain.blockscout.com/address/0x43bDcF1DEa3A820caC06473CD4cEa21A3588D4b3" target="_blank" rel="noopener">0x43bDcF1D…88D4b3</a></td>
+            <td><a class="l" href="https://robinhoodchain.blockscout.com/tx/0x3a0d624540ce6fb96935368ffa8f34f943fb8c495516d5dfd11dc080751c9c9b" target="_blank" rel="noopener">0x3a0d6245…1c9c9b</a></td>
+            <td class="m">131,539,838</td>
+            <td><span class="badge g">Exact match</span><span class="sub"><a class="l" href="https://repo.sourcify.dev/4663/0x43bDcF1DEa3A820caC06473CD4cEa21A3588D4b3" target="_blank" rel="noopener">Sourcify</a></span></td>
+          </tr>
+          <tr>
+            <td><b>VaultValidator</b><span class="sub">ERC-7579 module</span></td>
+            <td><a class="l" href="https://robinhoodchain.blockscout.com/address/0xB40Edaad27E3b0CF5a713671003CA37AB417CA1d" target="_blank" rel="noopener">0xB40Edaad…17CA1d</a></td>
+            <td><a class="l" href="https://robinhoodchain.blockscout.com/tx/0x02a8f7f360626d6237d03aff1138db525b170385f3a3f37f282899c2cf4e55ef" target="_blank" rel="noopener">0x02a8f7f3…4e55ef</a></td>
+            <td class="m">131,539,912</td>
+            <td><span class="badge y">Partial match</span><span class="sub"><a class="l" href="https://repo.sourcify.dev/4663/0xB40Edaad27E3b0CF5a713671003CA37AB417CA1d" target="_blank" rel="noopener">Sourcify</a></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="card box">
+        <div class="k">How they are wired</div>
+        <ul>
+          <li>The Registry was deployed with the Alarm address as its only constructor argument.</li>
+          <li>The VaultValidator was deployed with the Alarm and the Registry addresses.</li>
+          <li>All three use the standard ERC-4337 v0.7 EntryPoint <code>0x0000000071727De22E5E9d8BAf0edAc6f37da032</code>.</li>
+          <li>Compiler: Solidity <code>v0.8.24+commit.e11b9ed9</code>. The standard JSON inputs are kept in the repo under <code>chain/verify-input/</code>.</li>
+        </ul>
+      </div>
+      <div class="card box">
+        <div class="k">What “partial match” means</div>
+        <p>Sourcify verified all three on 2026-12-06. Alarm and Registry are an <b>exact match</b>: source, settings and metadata are byte-for-byte what was deployed. The VaultValidator is a <b>partial match</b>: the runtime code is the same, and only the metadata hash at the end of the bytecode differs. The logic you read is the logic that runs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Live onchain checks -->
+  <section class="sec wrap" id="live">
+    <span class="eyebrow"><i></i>Live · read from the chain in your browser</span>
+    <h2 class="h">Onchain checks. <span>Run now, not copied from a screenshot.</span></h2>
+    <p class="t">When this page loads, your browser asks a Robinhood Chain RPC node directly. Nothing below comes from our server. Every row links to the place where you can read the same value yourself.</p>
+    <div class="card" style="margin-top:24px">
+      <div class="chkhd"><h3>Mainnet state</h3><span class="st" id="chk-status">Connecting to Robinhood Chain…</span></div>
+      <div class="warnbox chkerr" id="chk-error"><b>Could not reach the chain from your browser.</b> Your network or ISP may block the RPC host. You can still check every value by hand with the “check yourself” links.</div>
+      <ul class="chk" id="checks">
+        <li data-id="code-alarm"><span class="ic">…</span><div><div class="lb">Alarm has bytecode</div><div class="ex">getCode(0xe905…0485) is not empty</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485?tab=contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+        <li data-id="code-registry"><span class="ic">…</span><div><div class="lb">Registry has bytecode</div><div class="ex">getCode(0x43bD…D4b3) is not empty</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0x43bDcF1DEa3A820caC06473CD4cEa21A3588D4b3?tab=contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+        <li data-id="code-vault"><span class="ic">…</span><div><div class="lb">VaultValidator has bytecode</div><div class="ex">getCode(0xB40E…CA1d) is not empty</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0xB40Edaad27E3b0CF5a713671003CA37AB417CA1d?tab=contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+        <li data-id="guardian"><span class="ic">…</span><div><div class="lb">No guardian: nobody can trip the alarm by hand</div><div class="ex">Alarm.guardian() == 0x000000000000000000000000000000000000dEaD (burn address)</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485?tab=read_contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+        <li data-id="seed"><span class="ic">…</span><div><div class="lb">Seed is the public one</div><div class="ex">Alarm.seed() == keccak256(hash of Ethereum block 26,571,878) == 0x2a2dcb1f…461c56</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485?tab=read_contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+        <li data-id="points"><span class="ic">…</span><div><div class="lb">All three bounty points are derived from the seed</div><div class="ex">for each tier: Qx == keccak256(seed ‖ tier ‖ counter) mod p, and Q is on the curve. Recomputed here in your browser.</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485?tab=read_contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+        <li data-id="tripped"><span class="ic">…</span><div><div class="lb">The alarm has not tripped</div><div class="ex">Alarm.tripped() == false</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485?tab=read_contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+        <li data-id="tier"><span class="ic">…</span><div><div class="lb">Threshold tier is 1 (secp192r1)</div><div class="ex">Alarm.thresholdTier() == 1: a solved tier 0 (secp160r1) pays its bounty but does not trip; tier 1 or 2 does</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485?tab=read_contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+        <li data-id="delay"><span class="ic">…</span><div><div class="lb">Reveal delay is 20 L1 blocks</div><div class="ex">Alarm.revealDelay() == 20: a claim must be committed 20 Ethereum blocks before it is revealed</div><div class="val">waiting</div></div><a class="ck" href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485?tab=read_contract" target="_blank" rel="noopener">check yourself ↗</a></li>
+      </ul>
+    </div>
+    <p class="src" style="margin-top:12px">RPC: <span id="chk-rpc">—</span> · the page uses <code>ethers</code> v6 and the same ABI as the app (<code>js/chain.js</code>).</p>
+  </section>
+
+  <!-- 4. Seed -->
+  <section class="sec wrap" id="seed">
+    <span class="eyebrow"><i></i>Nothing up my sleeve</span>
+    <h2 class="h">The bounty points come from a public hash. <span>Nobody knows their keys, us included.</span></h2>
+    <p class="t">The alarm pays whoever solves a discrete logarithm on one of three smaller curves. If we had picked those points ourselves, we could have known the answers. So the points are <b>hashed onto the curve</b> from a seed, and the Alarm's constructor re-checks every step of that derivation on deploy. A hash-derived point has no known discrete log, whichever seed is used.</p>
+    <div class="grid2">
+      <div class="card box">
+        <div class="k">Where the seed came from</div>
+        <ul>
+          <li>Ethereum L1 block <a class="u mono" href="https://etherscan.io/block/26571878" target="_blank" rel="noopener">26,571,878</a>, timestamp 2026-12-06 14:53:11 UTC, finalized before use.</li>
+          <li>Block hash <code>0x074d53ca97c98225d24463e0ec5cd4b0f0e4fcd3ddd63eaa77ec2c6d46e0c78b</code></li>
+          <li>Seed = keccak256(block hash) = <code>0x2a2dcb1fa1a3dfd77c7f4f39c06010f798e4f3de239caab1cf6e7d50ba461c56</code></li>
+          <li>Mainnet deploy started about 19 minutes later, at 15:12 UTC.</li>
+        </ul>
+        <p><b>To be precise:</b> the original plan was to announce a future block number in advance. That did not happen. The contracts were deployed with an already-finalized recent block instead. This does not change the key point: whichever block was used, the points are hashed from it by a fixed rule that the contract enforces, so nobody can plant a point whose answer they know.</p>
+      </div>
+      <div class="card box">
+        <div class="k">The derivation (enforced in the Alarm constructor)</div>
+        <pre>for counter = 0, 1, 2, …
+  x = keccak256(seed ‖ uint8 tier ‖ uint32 counter) mod p
+  if x³ + ax + b is a square mod p: stop
+y = the smaller square root
+Q = (x, y)</pre>
+        <p>For every skipped counter, the constructor also checks that the value really was a non-square, so no counter could be skipped on purpose.</p>
+      </div>
+    </div>
+    <div class="card tbl">
+      <table>
+        <thead><tr><th>Tier</th><th>Curve</th><th>Counter</th><th>Qx</th><th>Qy</th></tr></thead>
+        <tbody>
+          <tr><td><b>0</b></td><td class="m">secp160r1</td><td class="m">1</td><td class="m">0x48b04746722aee5bf489da09ec58f9482f22cb08</td><td class="m">0x5799ab9430b50d1a1cbe0570fc728b711bd43813</td></tr>
+          <tr><td><b>1</b></td><td class="m">secp192r1</td><td class="m">1</td><td class="m">0xfcbb286bc30ada721cc4b8659caa249267467055890b35c</td><td class="m">0x597255b5ff4b2bfce91f96c542ea1804b1efabaeb5032355</td></tr>
+          <tr><td><b>2</b></td><td class="m">secp224r1</td><td class="m">0</td><td class="m">0xe0794e36c5747642d6c7b2c5af0b3900b8304ce9218688c0abb99a60</td><td class="m">0x7eff2657fef96edbb713c08afdf88209c68837c56a6dd8aeea2dc78f</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="t"><b>Recompute it yourself.</b> The live check above already does it in your browser. With the repo, in <code>chain/</code>:</p>
+    <pre>node scripts/l1-seed.js 26571878        # block hash, ALARM_SEED and the three points
+node scripts/alarm-points.js 0x2a2dcb1fa1a3dfd77c7f4f39c06010f798e4f3de239caab1cf6e7d50ba461c56</pre>
+  </section>
+
+  <!-- 5. Tests -->
+  <section class="sec wrap" id="tests">
+    <span class="eyebrow"><i></i>Test suite · <span class="mono">npx hardhat test</span></span>
+    <h2 class="h">35 tests, 35 passing. <span>Including the real EntryPoint.</span></h2>
+    <p class="t">Last run 2026-12-07: <b>35 passing</b> in about 15 seconds, 0 failing. Three files. The compat tests deploy the real ERC-4337 v0.7 EntryPoint and the ERC-7579 reference account, send real userOps through <code>handleOps</code>, and trace <code>simulateValidation</code> against the ERC-7562 bundler rules. Gas figures below are what the run printed.</p>
+    <div class="tests">
+      <div class="card box">
+        <h3>compat.test.js <span>6 / 6</span></h3>
+        <h4>ERC-4337 v0.7 + ERC-7579 reference account</h4>
+        <ul>
+          <li>full life: counterfactual deploy, set backup, ECDSA ops, trip, flip, WOTS ops, replay refused</li>
+          <li class="gas">deploy + set backup key: 432,390 gas · flipped WOTS userOp: 250,317 gas · signature 2,176 bytes</li>
+          <li>an account installed without a backup key is never flipped</li>
+          <li>the module rejects a call that does not come from the account (mempool griefing)</li>
+        </ul>
+        <h4>ERC-7562 validation rules (trace of simulateValidation)</h4>
+        <ul>
+          <li>deploy with the backup key in initCode (Registry write in validation) follows the rules</li>
+          <li>a flipped account's WOTS validation follows the rules</li>
+          <li>the rule checker itself catches a banned opcode (sanity)</li>
+        </ul>
+      </div>
+      <div class="card box">
+        <h3>fuzz.test.js <span>11 / 11</span></h3>
+        <h4>Fuzz: WOTS+</h4>
+        <ul>
+          <li>digits agree with Solidity on 100 random and edge messages</li>
+          <li>no message dominates another (the checksum blocks forward-hashing), 1000 pairs</li>
+          <li>sign/recover agree with Solidity on 25 random domains</li>
+          <li>random bit flips anywhere in a signature break it</li>
+          <li>worst-case verification gas stays well under a 400k verificationGasLimit</li>
+          <li class="gas">worst WOTS verify: 165,357 gas</li>
+        </ul>
+        <h4>Fuzz: VaultValidator input handling</h4>
+        <ul>
+          <li>wrong-length and malformed signatures fail without reverting</li>
+          <li>random op hashes: only the matching signature validates (25 runs)</li>
+          <li>an ECDSA signature with high s (malleated) is refused before the flip</li>
+        </ul>
+        <h4>Fuzz: curves and Alarm</h4>
+        <ul>
+          <li>k·G matches the JS reference for 25 random k per curve</li>
+          <li>random wrong answers never break a tier (25 runs)</li>
+          <li>a payout that the claimer refuses leaves the tier unbroken</li>
+        </ul>
+      </div>
+      <div class="card box">
+        <h3>postcurve.test.js <span>18 / 18</span></h3>
+        <h4>WOTS+ JS ↔ Solidity</h4>
+        <ul>
+          <li>tweak, recovery and gas agree</li>
+          <li class="gas">WOTS verify: 96,552 gas</li>
+          <li>a wrong message or tampered chain gives a different key</li>
+          <li>the same seed gives unrelated keys on another chain, verifier or account</li>
+          <li>checksum digits are correct at the extremes</li>
+        </ul>
+        <h4>Curve math</h4>
+        <ul><li>Solidity k·G matches JS on all three curves</li></ul>
+        <h4>Alarm</h4>
+        <ul>
+          <li>accepts hash-derived points and rejects planted ones</li>
+          <li>commit → reveal pays the bounty; tier 0 does not trip, tier 1 does</li>
+          <li>rejects k = 0 and k ≥ n</li>
+          <li>guardian trips once; nobody else can</li>
+        </ul>
+        <h4>Registry</h4>
+        <ul>
+          <li>append-only record; closes when tripped</li>
+          <li>commitFor only from a validator installed on the account</li>
+        </ul>
+        <h4>VaultValidator</h4>
+        <ul>
+          <li>install records the backup in the Registry</li>
+          <li>before the flip: ECDSA owner only, both raw and EIP-191</li>
+          <li>validateUserOp refuses calls not from the account itself</li>
+          <li>flip permissions: owner any time, anyone after trip, keepers in batch</li>
+          <li>after the flip: WOTS only, rotates every use, replay fails, ERC-1271 off</li>
+          <li class="gas">flipped validateUserOp (tx total): 171,394 gas</li>
+          <li>resetBackupKey and setOwner before the flip only</li>
+          <li>uninstall clears the account</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Testnet runs -->
+  <section class="sec wrap" id="testnet">
+    <span class="eyebrow"><i></i>Robinhood Chain testnet · 46630</span>
+    <h2 class="h">The full life, on a real chain. <span>Every step is a transaction you can open.</span></h2>
+    <p class="t">On 2026-12-06 the whole lifecycle ran on Robinhood testnet against the real EntryPoint v0.7: deploy an account with the backup key, send a normal ECDSA transaction, trip the alarm, flip, then send transactions signed only with one-time WOTS+ keys. After the flip, ECDSA was refused, and reusing an old key index was refused. These runs used separate contract sets so the public testnet alarm stays armed.</p>
+    <div class="runs">
+      <div class="card box">
+        <div class="k">ERC-7579 reference account</div>
+        <p>Account <a class="u mono" href="https://explorer.testnet.chain.robinhood.com/address/0x58cDBe26D8C5c9E1208B36dd26aE57008D392099" target="_blank" rel="noopener">0x58cD…2099</a></p>
+        <ul class="tl">
+          <li><span>Deploy + set backup key</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x0bd697a612ef11c16be69b59809a5dbf287cbf1e3f4ecb147c1796cc68db0133" target="_blank" rel="noopener">0x0bd6…0133 ↗</a></li>
+          <li><span>ECDSA op</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x423ba697c125dc845dda6a28964150657f1c61b04c76515511b47d6d4f58013d" target="_blank" rel="noopener">0x423b…013d ↗</a></li>
+          <li><span>Flip</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x0defad50d67e966582069f5b6c30711e74260272e6d8a0f23325a3bede874b69" target="_blank" rel="noopener">0x0def…4b69 ↗</a></li>
+          <li><span>ECDSA after flip</span><span class="no">refused (AA24)</span></li>
+          <li><span>WOTS op, index 0</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x8ae27e0f20f59a67d76ee80a95e8267478c8593742922c73ca2d7fbec09aafdb" target="_blank" rel="noopener">0x8ae2…afdb ↗</a></li>
+          <li><span>WOTS op, index 1</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x5b5ad5919c3da5680e8b177b9390e58fb9555d5f9cc3a9363e9b2634406f3791" target="_blank" rel="noopener">0x5b5a…3791 ↗</a></li>
+          <li><span>Old index reused</span><span class="no">refused</span></li>
+        </ul>
+        <p class="src">Gas: deploy op 446,974 · ECDSA op 153,780 · WOTS op ~252k–262k. Next key index: 2.</p>
+      </div>
+      <div class="card box">
+        <div class="k">ZeroDev Kernel v3.0</div>
+        <p>Account <a class="u mono" href="https://explorer.testnet.chain.robinhood.com/address/0xa76694830117321B45eD0D5838Dd68949c3AaaB4" target="_blank" rel="noopener">0xa766…AaB4</a>, Quellkey as root validator, official factory.</p>
+        <ul class="tl">
+          <li><span>Deploy + resetBackupKey · 446,801</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0xccc3ebd0dc1428757227cd8db412912f1995d6bd0ff65f709e247c9d270a2a3f" target="_blank" rel="noopener">0xccc3…2a3f ↗</a></li>
+          <li><span>ECDSA transfer · 180,672</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x7cea49c52b320f64c8c50bc208d1809a7677f5b67e2b000fa55a6a9b81f7202e" target="_blank" rel="noopener">0x7cea…202e ↗</a></li>
+          <li><span>ECDSA after flip</span><span class="no">refused (AA24)</span></li>
+          <li><span>WOTS index 0 · 285,098</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0xf4d4f005ef7f3702f5176b823ab8ff60477c8204c67fd7d452810c9bac1ad653" target="_blank" rel="noopener">0xf4d4…d653 ↗</a></li>
+          <li><span>WOTS index 1 · 287,183</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x99277bcf71d69bcf09ccb4f7e2ae3ce9a2161775ed7afe52a203535e1820bab7" target="_blank" rel="noopener">0x9927…bab7 ↗</a></li>
+          <li><span>Reused index</span><span class="no">refused (AA24)</span></li>
+        </ul>
+      </div>
+      <div class="card box">
+        <div class="k">ZeroDev Kernel v3.1</div>
+        <p>Account <a class="u mono" href="https://explorer.testnet.chain.robinhood.com/address/0xf539af858B9CF8aE68515391A3021E1e06AA81e8" target="_blank" rel="noopener">0xf539…81e8</a>, official implementation, test factory with the official factory logic.</p>
+        <ul class="tl">
+          <li><span>Deploy + resetBackupKey · 448,898</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0xb39083cb2f243984b842970296f2afedfbebbdc4fa4aa4cb16ae969d0c36cc96" target="_blank" rel="noopener">0xb390…cc96 ↗</a></li>
+          <li><span>ECDSA transfer · 180,760</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x42f093da5435513590cc8b694570c5c4aa57507fb4dedc9cd82975fd28546721" target="_blank" rel="noopener">0x42f0…6721 ↗</a></li>
+          <li><span>ECDSA after flip</span><span class="no">refused (AA24)</span></li>
+          <li><span>WOTS index 0 · 293,526</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0x3c75d7b6c244a0a63a5e3ddcece89774a711ee2e3950583b833efbd3e9b52538" target="_blank" rel="noopener">0x3c75…2538 ↗</a></li>
+          <li><span>WOTS index 1 · 287,271</span><a href="https://explorer.testnet.chain.robinhood.com/tx/0xec21b31b76eda7628ec09ed8ef35924eb931fb865094bf53364a136732d87ede" target="_blank" rel="noopener">0xec21…7ede ↗</a></li>
+          <li><span>Reused index</span><span class="no">refused (AA24)</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card box">
+        <div class="k">What we learned on Kernel</div>
+        <p>With Quellkey as root validator, Kernel accepts only the root nonce key (0). The validator-type nonce key fails with AA23. The rescue panel's Kernel option was fixed to use key 0, and its dry run was tested in the browser against the v3.1 account.</p>
+        <p><b>Not tested onchain:</b> Nexus (not deployed on Robinhood testnet) and Safe7579. Safe accounts are deliberately unsupported, because Safe owners can bypass modules.</p>
+      </div>
+      <div class="card box">
+        <div class="k">Public testnet set and guardian test</div>
+        <ul>
+          <li>Alarm <a class="u mono" href="https://explorer.testnet.chain.robinhood.com/address/0xfa7086233015C6Fa3E73D074dc62B85af28aEee3" target="_blank" rel="noopener">0xfa70…eEe3</a></li>
+          <li>Registry <a class="u mono" href="https://explorer.testnet.chain.robinhood.com/address/0x49902BD1c49CeEaB88D8231cF762d711de5018ac" target="_blank" rel="noopener">0x4990…18ac</a></li>
+          <li>VaultValidator <a class="u mono" href="https://explorer.testnet.chain.robinhood.com/address/0xab75827a73a333A250A4bb70b32f6070B6B157f5" target="_blank" rel="noopener">0xab75…57f5</a></li>
+          <li>A guardian Safe was also created on testnet as a test of the optional guardian path (<a class="u mono" href="https://explorer.testnet.chain.robinhood.com/tx/0x47b50efad08acbdb64bf9fab765f192ed1b1b8653c113c17840e10ad11220c1a" target="_blank" rel="noopener">tx ↗</a>). Mainnet uses no guardian at all.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Security review -->
+  <section class="sec wrap" id="review">
+    <span class="eyebrow"><i></i>Internal security review · 2026-12-06</span>
+    <h2 class="h">What we found, and what we fixed. <span>A self-review, not an audit.</span></h2>
+    <div class="warnbox"><b>Be clear about what this is.</b> This review was done by the people who wrote the code: line-by-line reading, Slither 0.11.6, unit tests, randomised tests and the real-EntryPoint tests. It is <b>not an external audit</b>. Mainnet was deployed before any external audit. An external audit is on the <a class="u" href="roadmap.html">roadmap</a>, first for <code>WOTSPlus.recoverPkHash</code> (inline assembly), <code>ShortWeierstrass</code> and <code>VaultValidator.validateUserOp</code>.</div>
+    <div class="card tbl">
+      <table>
+        <thead><tr><th>#</th><th>Severity</th><th>Finding</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="m">F1</td><td><span class="sev h">High</span></td><td><b>The Registry broke the ERC-4337 validation rules.</b> Installing at account creation used banned opcodes and non-account storage, so bundlers would have rejected every such deploy. Rewritten to one struct at the account's own slots; verified by the ERC-7562 trace test.</td><td><span class="badge g">Fixed</span></td></tr>
+          <tr><td class="m">F2</td><td><span class="sev h">High</span></td><td><b>A one-time key was not bound to the chain.</b> The same seed on two chains could have signed twice with one key. The tweak now includes chain id and verifier address; tested.</td><td><span class="badge g">Fixed</span></td></tr>
+          <tr><td class="m">F3</td><td><span class="sev md">Medium</span></td><td><b>The module could not be installed at account creation</b> (circular address dependency). Install now accepts “key later”; an account without a key is never flipped; tested.</td><td><span class="badge g">Fixed</span></td></tr>
+          <tr><td class="m">F4</td><td><span class="sev h">High</span></td><td><b>Other ways into the account bypass Quellkey</b> (other validators, executors, Safe owners). A module cannot close these. Users must make Quellkey the only validator; Safe is unsupported.</td><td><span class="badge n">Design limit, documented</span></td></tr>
+          <tr><td class="m">F5</td><td><span class="sev md">Medium</span></td><td><b>Never sign two different messages with one key index.</b> The rescue tool remembers what it signed per index and refuses a different hash without an explicit warning.</td><td><span class="badge g">Handled in app</span></td></tr>
+          <tr><td class="m">F6</td><td><span class="sev i">Info</span></td><td>ERC-1271 (off-chain signatures) is off after the flip. Documented.</td><td><span class="badge n">Documented</span></td></tr>
+          <tr><td class="m">F7</td><td><span class="sev i">Info</span></td><td>Gas: WOTS verify ~85–165k, a flipped userOp ~240–250k, deploy plus key ~430k. The rescue tool uses a 400k verification gas limit.</td><td><span class="badge n">Measured</span></td></tr>
+          <tr><td class="m">F8</td><td><span class="sev i">Info</span></td><td>Slither results: four items, each reviewed and explained as benign.</td><td><span class="badge n">Reviewed</span></td></tr>
+          <tr><td class="m">F9</td><td><span class="sev i">Info</span></td><td>Alarm: commit-reveal binds the claimer (no front-running), payout after state change, refused payout leaves the tier unbroken, planted points rejected. Tested.</td><td><span class="badge n">Reviewed</span></td></tr>
+          <tr><td class="m">F10</td><td><span class="sev i">Info</span></td><td>Before the flip, the ECDSA owner controls everything; that is the premise. With no guardian, a quiet break with no bounty claimed would not trip the alarm early.</td><td><span class="badge n">Accepted trade-off</span></td></tr>
+          <tr><td class="m">F11</td><td><span class="sev i">Info</span></td><td>Malleated ECDSA signatures (high s) are rejected. Tested.</td><td><span class="badge n">Reviewed</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="t">The full write-up is on the <a class="u" href="security.html">security page</a> and in the <a class="u" href="docs.html#security">docs</a>.</p>
+  </section>
+
+  <!-- 8. Independent AI review -->
+  <section class="sec wrap" id="ai-review">
+    <span class="eyebrow"><i></i>Independent AI review · 2026-12-07</span>
+    <h2 class="h">The website, reviewed by an AI jury. <span>Every finding, and what we made of it.</span></h2>
+    <div class="warnbox"><b>Be clear about what this is.</b> We ran <a class="u" href="https://github.com/anixes/jury">Jury</a> (v3.0.0, open source), a multi-model code review tool, over the <b>website code</b>: the JavaScript, the app and every page. It did <b>not</b> review the smart contracts, and it is <b>not an audit</b>. It used free Gemini models (gemini-3.1-flash-lite and gemini-flash-lite-latest) as three jurors plus an arbiter, focused on security. Small models make mistakes, so we checked each finding against the real code and say below which ones held up.</div>
+    <div class="card tbl">
+      <table>
+        <thead><tr><th>Group</th><th>Files</th><th>Jury verdict</th><th>Findings</th><th>Our check</th></tr></thead>
+        <tbody>
+          <tr><td class="m">js-core</td><td>chain.js, config.js, wots.js, live.js</td><td><span class="badge r">Rejected</span></td><td>3: “corrupted ABI” (chain.js:10), “syntax error” (live.js:47, :61)</td><td><span class="badge g">False positive</span> See note 1. All four files pass <span class="m">node --check</span>.</td></tr>
+          <tr><td class="m">js-app</td><td>app.js</td><td><span class="badge y">Hung jury</span></td><td>1: “syntax error” (app.js:98)</td><td><span class="badge g">False positive</span> Note 1. Parses cleanly.</td></tr>
+          <tr><td class="m">app-page</td><td>app.html</td><td><span class="badge y">Hung jury</span></td><td>1: “malformed attribute” (app.html:169)</td><td><span class="badge g">False positive</span> Note 1.</td></tr>
+          <tr><td class="m">dashboard</td><td>dashboard.html</td><td><span class="badge y">Hung jury</span></td><td>1: “syntax error” (dashboard.html:218)</td><td><span class="badge g">False positive</span> Note 1. Inline script parses cleanly.</td></tr>
+          <tr><td class="m">index</td><td>index.html</td><td><span class="badge n">Not completed</span></td><td>None returned</td><td>Jury stopped before a verdict: first its score-scale error, then the free model quota ran out. Listed here so nothing is hidden; we will re-run it.</td></tr>
+          <tr><td class="m">docs</td><td>docs.html</td><td><span class="badge y">Hung jury</span></td><td>1: “hard-coded secrets in meta tags” (lines 8–20)</td><td><span class="badge g">False positive</span> Those lines are public Open Graph tags (page URL, title, image). Note 1.</td></tr>
+          <tr><td class="m">proof</td><td>proof.html</td><td><span class="badge n">Not completed</span></td><td>None returned</td><td>Jury stopped before a verdict: first its score-scale error, then the free model quota ran out. Listed here so nothing is hidden; we will re-run it.</td></tr>
+          <tr><td class="m">pages</td><td>security, token, roadmap, faq, 404, _headers</td><td><span class="badge y">Hung jury</span></td><td>2: “secrets in attributes / XSS in FAQ search” (faq.html), “template placeholders” (security.html:260)</td><td><span class="badge y">Hardened</span> The FAQ search already escaped text, so there was no XSS, but highlighting could split an HTML entity in what it showed. It now highlights the raw text and escapes every piece. The rest: note 1.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="card box">
+        <div class="k">Note 1 · Why most findings were wrong</div>
+        <p>Before Jury sends code to a model, it hides anything that looks like a secret, by replacing long random-looking strings with a tag such as <span class="m">&lt;REDACTED_HIGH_ENTROPY_SECRET:…&gt;</span>. On this site those strings are public by design: contract addresses, curve constants, ABI fragments, page URLs and the read-only Supabase publishable key (row-level security limits it to reading one public row). The models then saw the tags and reported them as syntax errors or leaked secrets. That tag does not appear anywhere in the site’s code, and every script parses.</p></div>
+      <div class="card box">
+        <div class="k">Note 2 · How it was run</div>
+        <p>Each group ran in its own throwaway git repo, so the jury saw only those files: <span class="m">jury review --staged --focus security</span>. We keep the run script and the raw JSON output for every group. One local fix to Jury itself: the arbiter sometimes returned its consensus score on a 0–10 scale, which Jury rejected (it expects 0–1), so we scaled that one number before it is checked. Nothing else was changed.</p></div>
+    </div>
+    <p class="t">Outcome: in the six groups that finished, <b>no real security issue was found</b>; one small display fix was made. Two groups (index, proof) did not finish. The contracts are covered above by the internal review and tests. An external audit is still <a class="u" href="roadmap.html">next on the roadmap</a>.</p>
+  </section>
+
+  <!-- 9. Timeline -->
+  <section class="sec wrap" id="timeline">
+    <span class="eyebrow"><i></i>Timeline · UTC</span>
+    <h2 class="h">What was done, and when.</h2>
+    <ol class="tline">
+      <li><div class="d">2026-12-06 · 08:14</div><h4>Local end-to-end run</h4><p>On a local chain, the keeper saw the alarm trip and flipped an installed account; a WOTS signature then validated and the account moved to key index 1.</p></li>
+      <li><div class="d">2026-12-06</div><h4>Internal security review</h4><p>Eleven findings; three design issues fixed before deploy (F1–F3). Slither 0.11.6 results reviewed.</p></li>
+      <li><div class="d">2026-12-06</div><h4>No guardian decided</h4><p>Mainnet gets the burn address as guardian, so only a solved bounty can trip the alarm.</p></li>
+      <li><div class="d">2026-12-06 · 11:43</div><h4>Public testnet contracts deployed</h4><p>Alarm, Registry and VaultValidator on Robinhood testnet 46630, starting at block 161,722,629.</p></li>
+      <li><div class="d">2026-12-06 · 11:55</div><h4>Guardian Safe tested on testnet</h4><p>The optional guardian path (a Safe) was created and tested on testnet.</p></li>
+      <li><div class="d">2026-12-06</div><h4>Testnet full life: reference account, Kernel v3.0, Kernel v3.1</h4><p>Deploy, ECDSA, trip, flip, ECDSA refused, WOTS ops, reused index refused, against the real EntryPoint.</p></li>
+      <li><div class="d">2026-12-06 · 14:53</div><h4>Seed block</h4><p>Ethereum block 26,571,878; its hash became the Alarm seed.</p></li>
+      <li><div class="d">2026-12-06 · 15:12</div><h4>Mainnet deployed</h4><p>Alarm, Registry and VaultValidator on Robinhood Chain 4663, blocks 131,539,767 to 131,539,912.</p></li>
+      <li><div class="d">2026-12-06</div><h4>Source verified on Sourcify</h4><p>Alarm and Registry exact match, VaultValidator partial match.</p></li>
+      <li><div class="d">2026-12-07</div><h4>Test suite re-run</h4><p>35 of 35 passing.</p></li>
+      <li><div class="d">2026-12-07 · 09:20</div><h4>Site goes live</h4><p>quellkey.xyz switched from the coming-soon page to the full site and app, ahead of the token launch.</p></li>
+      <li><div class="d">2026-12-07</div><h4>AI review of the website (Jury)</h4><p>Six of eight groups finished; every finding checked by hand; one display fix in the FAQ search. <a class="u" href="#ai-review">Results</a>.</p></li>
+      <li class="next"><div class="d">Next</div><h4>External audit</h4><p>Not done yet. See the <a class="u" href="roadmap.html">roadmap</a>.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer><div class="wrap"><div class="base"><span>Robinhood Chain · 4663</span><span>Unaudited. Not financial advice.</span></div></div></footer>
+
+<script type="module">
+const EXP = "https://robinhoodchain.blockscout.com";
+const ADDR = {
+  alarm: "0xe905FDc191f36bDc9839192497205662D5ae0485",
+  registry: "0x43bDcF1DEa3A820caC06473CD4cEa21A3588D4b3",
+  vault: "0xB40Edaad27E3b0CF5a713671003CA37AB417CA1d",
+};
+const EXPECT = {
+  seed: "0x2a2dcb1fa1a3dfd77c7f4f39c06010f798e4f3de239caab1cf6e7d50ba461c56",
+  l1Hash: "0x074d53ca97c98225d24463e0ec5cd4b0f0e4fcd3ddd63eaa77ec2c6d46e0c78b",
+  thresholdTier: 1n,
+  revealDelay: 20n,
+};
+// Curve parameters (SEC 2), same as chain/scripts/curves.js; for all three a = p - 3
+const CURVES = [
+  { name: "secp160r1", p: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF7FFFFFFFn, a: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF7FFFFFFCn, b: 0x1C97BEFC54BD7A8B65ACF89F81D4D4ADC565FA45n },
+  { name: "secp192r1", p: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFFFFFFFFFFn, a: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFFFFFFFFFCn, b: 0x64210519E59C80E70FA7E9AB72243049FEB8DEECC146B9B1n },
+  { name: "secp224r1", p: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF000000000000000000000001n, a: 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFFFFFFFFFFFFFFFFFFFEn, b: 0xB4050A850C04B3ABF54132565044B0B7D7BFD8BA270B39432355FFB4n },
+];
+
+const $ = (s) => document.querySelector(s);
+const row = (id) => document.querySelector(`#checks li[data-id="${id}"]`);
+function set(id, ok, text) {
+  const li = row(id); if (!li) return;
+  li.classList.remove("ok", "bad");
+  li.classList.add(ok ? "ok" : "bad");
+  li.querySelector(".ic").textContent = ok ? "✓" : "✕";
+  li.querySelector(".val").textContent = text;
+}
+function fail(id, e) {
+  const li = row(id); if (!li) return;
+  li.querySelector(".ic").textContent = "?";
+  li.querySelector(".val").textContent = "could not read: " + ((e && (e.shortMessage || e.message)) || "RPC error").slice(0, 120);
+}
+function allFailed(msg) {
+  $("#chk-status").textContent = msg;
+  $("#chk-error").style.display = "block";
+  document.querySelectorAll("#checks li:not(.ok):not(.bad)").forEach((li) => {
+    li.querySelector(".ic").textContent = "?";
+    li.querySelector(".val").textContent = "not checked: use the link to read it yourself";
+  });
+}
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+
+(async () => {
+  let mods;
+  try {
+    mods = await withTimeout(Promise.all([import("./js/chain.js"), import("./js/config.js")]), 20000);
+  } catch (e) {
+    allFailed("Could not load the chain reader.");
+    return;
+  }
+  const [{ read, provider, ethers, RPC_URL }, { NO_GUARDIAN, CHAIN_ID, NET }] = mods;
+  if (CHAIN_ID !== 4663 || !read) {
+    allFailed("This page checks mainnet 4663. Open it without ?chain= to run the checks.");
+    return;
+  }
+  $("#chk-rpc").textContent = new URL(RPC_URL).origin !== location.origin ? new URL(RPC_URL).host : "site relay (" + (NET.rpcProxy || "") + ")";
+  let okCount = 0, errCount = 0;
+  const run = async (id, fn) => {
+    try { const [ok, text] = await withTimeout(fn(), 15000); set(id, ok, text); if (ok) okCount++; }
+    catch (e) { errCount++; fail(id, e); }
+  };
+  const lc = (s) => String(s).toLowerCase();
+
+  await Promise.all([
+    ...Object.entries(ADDR).map(([k, a]) => run("code-" + k, async () => {
+      const code = await provider.getCode(a);
+      const n = (code.length - 2) / 2;
+      return [n > 0, n > 0 ? `${n.toLocaleString("en-US")} bytes of code` : "no code at this address"];
+    })),
+    run("guardian", async () => {
+      const g = await read.alarm.guardian();
+      return [lc(g) === lc(NO_GUARDIAN), g];
+    }),
+    run("seed", async () => {
+      const s = await read.alarm.seed();
+      const fromBlock = ethers.keccak256(EXPECT.l1Hash);
+      const ok = lc(s) === lc(EXPECT.seed) && lc(fromBlock) === lc(s);
+      return [ok, s + (ok ? "  (= keccak256 of the L1 block hash, recomputed here)" : "  (does not match)")];
+    }),
+    run("points", async () => {
+      const seed = await read.alarm.seed();
+      const out = [];
+      let ok = true;
+      for (let t = 0; t < 3; t++) {
+        const c = CURVES[t];
+        const tier = await read.alarm.getTier(t);
+        const qx = BigInt(tier.qx), qy = BigInt(tier.qy), counter = Number(tier.counter);
+        const x = BigInt(ethers.keccak256(ethers.solidityPacked(["bytes32", "uint8", "uint32"], [seed, t, counter]))) % c.p;
+        const m = (v) => ((v % c.p) + c.p) % c.p;
+        const onCurve = m(qy * qy) === m(x * x * x + c.a * x + c.b);
+        const small = qy <= c.p - qy;
+        const good = x === qx && onCurve && small;
+        ok = ok && good;
+        out.push(`${c.name} (counter ${counter}) ${good ? "ok" : "MISMATCH"}`);
+      }
+      return [ok, out.join(" · ")];
+    }),
+    run("tripped", async () => {
+      const t = await read.alarm.tripped();
+      return [t === false, t ? "true: the alarm has tripped" : "false"];
+    }),
+    run("tier", async () => {
+      const v = await read.alarm.thresholdTier();
+      return [BigInt(v) === EXPECT.thresholdTier, String(v)];
+    }),
+    run("delay", async () => {
+      const v = await read.alarm.revealDelay();
+      return [BigInt(v) === EXPECT.revealDelay, String(v) + " L1 blocks"];
+    }),
+  ]);
+
+  const total = document.querySelectorAll("#checks li").length;
+  if (errCount === total) allFailed("RPC did not answer.");
+  else $("#chk-status").textContent = `${okCount} of ${total} checks passed · ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC` + (errCount ? ` · ${errCount} could not be read` : "");
+  if (errCount && errCount < total) $("#chk-error").style.display = "block";
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quellkey docs — how the backup key works</title>
+<meta name="description" content="How Quellkey works: quick start, guides, WOTS+ one-time keys on keccak256, the discrete-log alarm, the ERC-7579 vault, the registry, contract reference and integration notes.">
+<meta name="theme-color" content="#eceef0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://quellkey.xyz/docs.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quellkey">
+<meta property="og:url" content="https://quellkey.xyz/docs.html">
+<meta property="og:title" content="Quellkey docs — how the backup key works">
+<meta property="og:description" content="How Quellkey works: quick start, guides, WOTS+ one-time keys on keccak256, the discrete-log alarm, the ERC-7579 vault, the registry, contract reference and integration notes.">
+<meta property="og:image" content="https://quellkey.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quellkey docs — how the backup key works">
+<meta name="twitter:description" content="How Quellkey works: quick start, guides, WOTS+ one-time keys on keccak256, the discrete-log alarm, the ERC-7579 vault, the registry, contract reference and integration notes.">
+<meta name="twitter:image" content="https://quellkey.xyz/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+/* header nav (shared pattern with faq.html) */
+.nav .links{gap:24px}
+.nav .links a[aria-current]{color:var(--ink);font-weight:600}
+@media (max-width:1100px){.nav .links{display:none}}
+@media (max-width:640px){.nav .soc{display:none}}
+
+/* page */
+.doc{padding:128px 0 96px}
+.doc .wrap{display:grid;grid-template-columns:232px minmax(0,1fr);gap:64px}
+.tocwrap{position:sticky;top:104px;align-self:start;max-height:calc(100vh - 128px);overflow-y:auto;overscroll-behavior:contain;padding-right:8px}
+.tocwrap summary{display:none}
+.toc{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--ink-2)}
+.toc h6{font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:18px 0 6px}
+.toc h6:first-child{margin-top:0}
+.toc a{display:block;padding:5px 10px;border-left:2px solid var(--line-2);transition:color .2s,border-color .2s,background .2s}
+.toc a:hover{color:var(--ink)}
+.toc a.on{color:var(--ink);border-left-color:var(--em);background:linear-gradient(90deg,rgba(16,185,129,.08),transparent);font-weight:600}
+.body{max-width:760px;min-width:0}
+.body h1{font-weight:600;font-size:48px;line-height:1.05;letter-spacing:-.04em;margin-top:16px}
+.body .intro{font-size:18px;color:var(--ink-2);margin-top:20px;line-height:1.6}
+.body h2{font-weight:600;font-size:28px;letter-spacing:-.03em;margin-top:72px;scroll-margin-top:96px;padding-top:24px;border-top:1px solid var(--line-2)}
+.body h3{font-weight:600;font-size:19px;letter-spacing:-.02em;margin-top:36px;scroll-margin-top:96px}
+.body h4{font:600 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:28px}
+.body p,.body li{color:var(--ink-2);font-size:16px;line-height:1.7;margin-top:14px}
+.body li{margin-top:8px}
+.body ul,.body ol{padding-left:22px}
+.body b{color:var(--ink);font-weight:600}
+.body a:not(.btn){color:var(--em-d);border-bottom:1px solid rgba(4,120,87,.25)}
+.body a:not(.btn):hover{border-bottom-color:var(--em-d)}
+.body code{font:500 13px var(--mono);background:#fff;border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;color:var(--ink);word-break:break-word}
+.body pre{margin-top:16px;padding:20px;border-radius:16px;background:var(--dark);color:var(--on-dark);font:400 13px/1.7 var(--mono);overflow-x:auto;white-space:pre}
+.body pre code{background:none;border:0;padding:0;color:inherit;font:inherit}
+.body pre .c{color:var(--on-dark-2)}
+.body .warnbox p,.body .warnbox li{color:#92400e;font-size:15px}
+.note{margin-top:20px;padding:16px 20px;border-radius:16px;border:1px solid var(--line-2);background:#fff;font-size:15px;color:var(--ink-2)}
+.note b{color:var(--ink)}
+.note.ok{border-color:#a7f3d0;background:#ecfdf5}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.qs .card{padding:20px}
+.qs .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:#fff;font:600 12px var(--mono)}
+.qs .card:nth-child(2) .n{background:var(--em)}
+.qs h5{font-size:17px;font-weight:600;letter-spacing:-.02em;margin-top:14px}
+.qs p{font-size:14px;margin-top:6px;line-height:1.55}
+.qs a.go{display:inline-block;margin-top:10px;font:500 12px var(--mono)}
+.tbl{margin-top:16px;overflow-x:auto;border:1px solid var(--line-2);border-radius:16px;background:#fff}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.tbl th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line-2);background:var(--bg-2)}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:top;line-height:1.55}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{white-space:nowrap}
+.tbl td code{font-size:12px}
+.tbl .addr{font:500 12px var(--mono);word-break:break-all;white-space:normal}
+dl.gl{margin-top:16px;display:grid;grid-template-columns:190px 1fr;border-top:1px solid var(--line-2)}
+dl.gl dt,dl.gl dd{padding:14px 0;border-bottom:1px solid var(--line-2);font-size:15px;line-height:1.6}
+dl.gl dt{font-weight:600;color:var(--ink);padding-right:16px}
+dl.gl dd{color:var(--ink-2)}
+ol.flow{list-style:none;padding:0;counter-reset:f}
+ol.flow>li{counter-increment:f;position:relative;padding-left:44px;margin-top:16px}
+ol.flow>li::before{content:counter(f);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font:600 12px var(--mono);color:var(--ink)}
+.tag{display:inline-block;font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:6px;background:#eceef0;color:var(--ink-2);vertical-align:2px;margin-left:6px}
+.tag.g{background:var(--em-l);color:var(--em-d)}.tag.r{background:#fee2e2;color:#b91c1c}.tag.y{background:#fef3c7;color:#92400e}
+.cl{margin-top:16px;border-left:2px solid var(--line);padding-left:20px}
+.cl h4{margin-top:24px}
+.cl h4:first-child{margin-top:0}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--ink-2)}
+.foot-links a:hover{color:var(--ink)}
+footer .base{margin-top:32px}
+@media (max-width:900px){
+  .doc{padding-top:104px}
+  .doc .wrap{grid-template-columns:minmax(0,1fr);gap:0}
+  .tocwrap{position:static;max-height:none;overflow:visible;padding:0;margin-bottom:8px;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-m)}
+  .tocwrap summary{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);cursor:pointer;list-style:none}
+  .tocwrap summary::-webkit-details-marker{display:none}
+  .tocwrap summary::after{content:"+";font-size:16px}
+  .tocwrap[open] summary::after{content:"–"}
+  .tocwrap .toc{padding:0 18px 16px}
+  .body h1{font-size:36px}
+  .qs{grid-template-columns:1fr}
+  dl.gl{grid-template-columns:1fr}
+  dl.gl dt{border-bottom:0;padding-bottom:0}
+}
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk0b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk0c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk0b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk0b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk0b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk0b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk0b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk0b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk0b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk0b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk0b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk0b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk0b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk0b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk0b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk0c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk0c)"/></svg>Quellkey</a>
+    <nav class="links" aria-label="Main"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html" aria-current="page">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a></nav>
+    <div class="right">
+      <a class="soc" href="https://x.com/Quellkey" target="_blank" rel="noopener" aria-label="Quellkey on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z"/></svg></a><a class="soc" href="https://t.me/quellkey" target="_blank" rel="noopener" aria-label="Quellkey on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a>
+      <a class="btn btn-ink" href="app.html">Launch app</a>
+      <details class="mmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></summary><div class="mmenu-list"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html" aria-current="page">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a><span class="sep"></span><div class="soc2"><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></div></div></details><script>document.addEventListener("click",function(e){document.querySelectorAll("details.mmenu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+    </div>
+  </div>
+</header>
+<main class="doc">
+  <div class="wrap">
+    <details class="tocwrap" open>
+      <summary>On this page</summary>
+      <nav class="toc" aria-label="On this page">
+        <h6>Start</h6>
+        <a href="#overview">Overview</a>
+        <a href="#quickstart">Quick start</a>
+        <a href="#glossary">Concepts glossary</a>
+        <h6>Guides</h6>
+        <a href="#guide-eoa">Commit from a wallet</a>
+        <a href="#guide-sa">Install on a smart account</a>
+        <a href="#guide-status">Check status</a>
+        <a href="#guide-sign">Sign after the flip</a>
+        <a href="#rescue">Rescue flow</a>
+        <h6>How it works</h6>
+        <a href="#scheme">Signature scheme</a>
+        <a href="#alarm">The alarm</a>
+        <a href="#bounties">Tiers &amp; bounties</a>
+        <a href="#seed">The alarm seed</a>
+        <a href="#validator">Vault validator</a>
+        <a href="#registry">Registry</a>
+        <a href="#keeper">Keeper &amp; flipping</a>
+        <h6>Reference</h6>
+        <a href="#contracts">Contracts &amp; addresses</a>
+        <a href="#ref-alarm">Alarm reference</a>
+        <a href="#ref-registry">Registry reference</a>
+        <a href="#ref-vault">VaultValidator reference</a>
+        <a href="#integrate">Integrations</a>
+        <h6>Project</h6>
+        <a href="#trust">Limits &amp; known risks</a>
+        <a href="#security">Security review</a>
+        <a href="#token">$QUELL</a>
+        <a href="#changelog">Changelog</a>
+      </nav>
+    </details>
+    <article class="body">
+      <span class="eyebrow"><i></i>Documentation</span>
+      <h1>How a Quellkey backup key works</h1>
+      <p class="intro">Everything about Quellkey in one page: how to use it, how the contracts behave, what they can and cannot protect, and how to read them from your own code.</p>
+      <div class="warnbox"><b>Unaudited.</b> The contracts have not been audited by an external firm. They went through an internal security review (<a href="#security">summary below</a>) and are tested end to end, but treat v1 as experimental. Only commit what you can afford to get wrong.</div>
+
+      <!-- ============================================================ OVERVIEW -->
+      <h2 id="overview">Overview</h2>
+      <p>Wallets today are protected by elliptic-curve keys. A large enough quantum computer could derive those keys from a public key, and every wallet that has sent a transaction has published its public key.</p>
+      <p>Quellkey lets you commit a <b>post-quantum backup key</b> now, while things are calm:</p>
+      <ol>
+        <li><b>Commit.</b> Your browser makes a fresh random seed and derives a one-time public key from it. Only the key's hash goes onchain. The block it lands in dates it.</li>
+        <li><b>Wait.</b> A public alarm, made of three bounties on smaller curves, watches for real progress in breaking elliptic curves.</li>
+        <li><b>Flip.</b> When the alarm trips, keepers switch every protected smart account to its backup key. The old ECDSA key stops working for that account.</li>
+      </ol>
+      <p>Quellkey is three immutable contracts on <b>Robinhood Chain (chain id 4663)</b>: the <a href="#alarm">Alarm</a>, the <a href="#registry">Registry</a> and the <a href="#validator">VaultValidator</a>. There is no owner, no admin, no upgrade, no pause and no withdrawal function in any of them. The <a href="app.html">app</a> is a static page: the seed is generated and used in your browser and never sent anywhere.</p>
+      <div class="note"><b>Two levels of protection.</b> Any wallet can make a <b>dated public commitment</b> in the Registry. Only an ERC-7579 smart account with the Vault validator installed can actually be <b>switched</b> to the backup key; an ordinary wallet's (EOA's) key cannot be switched off by any contract.</div>
+
+      <!-- ============================================================ QUICK START -->
+      <h2 id="quickstart">Quick start</h2>
+      <p>Three steps, all in the <a href="app.html">app</a>. The first needs no wallet.</p>
+      <div class="qs">
+        <div class="card"><div class="n">01</div><h5>Scan</h5><p>Paste any address. See whether its public key is already exposed, whether it has a backup committed, and whether the vault is installed.</p><a class="go" href="app.html#scan">app.html#scan →</a></div>
+        <div class="card"><div class="n">02</div><h5>Back up</h5><p>Generate a seed in your browser, write down its 8 groups, prove you saved them, then commit the key hash in one transaction.</p><a class="go" href="app.html#backup">app.html#backup →</a></div>
+        <div class="card"><div class="n">03</div><h5>Protect</h5><p>On an ERC-7579 smart account, install the Vault validator and remove every other validator. After a flip, only your one-time keys move it.</p><a class="go" href="#guide-sa">Guide →</a></div>
+      </div>
+      <h3>Before you start</h3>
+      <ul>
+        <li>A browser wallet on Robinhood Chain (the app switches or adds the network for you) and a little ETH for gas.</li>
+        <li>Somewhere safe and offline to write down a 64-hex-character seed. After a flip, the seed is the only key to the account.</li>
+        <li>For full protection: an ERC-7579 smart account. Tested onchain: the ERC-7579 reference account and ZeroDev Kernel v3.0 and v3.1. Not for Safe accounts (<a href="#validator">why</a>).</li>
+      </ul>
+
+      <!-- ============================================================ GLOSSARY -->
+      <h2 id="glossary">Concepts glossary</h2>
+      <dl class="gl">
+        <dt>Q-Day</dt><dd>The day a quantum computer can derive an elliptic-curve private key from its public key in useful time. Nobody knows the date; Quellkey's alarm is built to notice when it is getting close.</dd>
+        <dt>ECDSA / secp256k1</dt><dd>The signature scheme and curve that ordinary Ethereum-style wallets use. Its security rests on the discrete-log problem on the curve, which a large quantum computer can solve.</dd>
+        <dt>Shor's algorithm</dt><dd>The quantum algorithm that solves discrete logs (and factoring) efficiently. It is why curve keys are at risk and hash functions are not in the same way.</dd>
+        <dt>Discrete-log challenge</dt><dd>Given a curve point Q, find the number k with k·G = Q. The alarm posts three of these, on curves smaller than secp256k1.</dd>
+        <dt>WOTS+</dt><dd>Winternitz one-time signature, a hash-based signature scheme. Quellkey's version uses only <code>keccak256</code>, so its security rests on the hash function alone, not on any curve.</dd>
+        <dt>One-time key</dt><dd>A WOTS+ key may sign exactly one message. Two signatures with the same key, over different messages, can let anyone forge a third.</dd>
+        <dt>Seed</dt><dd>32 random bytes made in your browser (shown as 8 groups of 8 hex characters). Every one-time key of an account is derived from it. It is not derived from your wallet key.</dd>
+        <dt>Key index</dt><dd>The position of a one-time key in the account's chain of keys: 0, 1, 2, … After the flip, each operation is signed by the key at the current index and moves the account to the next one.</dd>
+        <dt>Key domain / tweak</dt><dd>Every key is bound to one chain id, one VaultValidator contract, one account and one key index: <code>T = keccak256(chainId ‖ vault ‖ account ‖ keyIndex)</code>. The same seed on another chain gives unrelated keys.</dd>
+        <dt>Commitment hash</dt><dd>Also <code>pqKeyHash</code>: the keccak256 hash of a one-time public key. It is the only thing that goes onchain.</dd>
+        <dt>Alarm / trip</dt><dd>The Alarm contract's public flag. It trips the first time a bounty at or above the threshold tier is solved, and it can never be reset.</dd>
+        <dt>Tier / threshold</dt><dd>The three bounty curves are tiers 0, 1 and 2 (secp160r1, secp192r1, secp224r1). On mainnet the threshold is tier 1: solving secp192r1 or secp224r1 trips the alarm.</dd>
+        <dt>Flip</dt><dd>Switching one account from ECDSA to one-time WOTS+ keys. Permanent. The owner may flip at any time; once the alarm has tripped, anyone may.</dd>
+        <dt>Keeper</dt><dd>A bot that waits for the alarm and then flips every installed account in batches with <code>flipForMany</code>. Anyone can run one.</dd>
+        <dt>Guardian</dt><dd>An address the Alarm contract could allow to trip the flag by hand, once. Mainnet has none: the role is the burn address <code>0x…dEaD</code>.</dd>
+        <dt>ERC-4337 / userOp</dt><dd>Account abstraction. A smart account's action is a <i>user operation</i> sent to the EntryPoint contract, which asks the account (and its validator) to check the signature.</dd>
+        <dt>ERC-7579 validator</dt><dd>A module type (type 1) that a modular smart account calls to check signatures. The VaultValidator is one.</dd>
+        <dt>ERC-1271</dt><dd>The standard for contracts to approve off-chain signatures (permits, orders, sign-in). The vault answers it before the flip and always refuses after it.</dd>
+        <dt>Nonce key</dt><dd>The upper 192 bits of an ERC-4337 nonce. Many smart accounts use it to pick which validator checks an operation, so the rescue tool needs to know your account type.</dd>
+      </dl>
+
+      <!-- ============================================================ GUIDE: EOA -->
+      <h2 id="guide-eoa">Guide: commit a backup key from a wallet</h2>
+      <p>This makes a public, dated precommitment for any address, ordinary wallet (EOA) included. It records your key hash in the Registry; it does not change how your wallet signs.</p>
+      <ol class="flow">
+        <li>Open <a href="app.html#backup">Backup key</a> and choose <b>Commit for this wallet</b>. Connect your wallet; the account field fills in with your address.</li>
+        <li>Press <b>Generate seed</b>. The seed comes from fresh browser randomness and is shown as <b>8 groups of 8 hex characters</b>.</li>
+        <li>Write the groups down in order. You can also copy the seed or download it as a <code>.txt</code> file, but an offline copy is the point.</li>
+        <li>Press <b>I saved it</b> and type the two groups the page asks for. The flow does not continue until they match.</li>
+        <li>The page computes the public key hash for <b>key index 0</b>, bound to this chain, the vault contract and your address.</li>
+        <li>Press <b>Commit onchain</b> and confirm. The app calls <code>Registry.commit(pqKeyHash)</code> the first time, and <code>Registry.rotate(pqKeyHash)</code> if the address already has an entry.</li>
+      </ol>
+      <p>The wallet you connect must be the account the key is for: the Registry records entries for <code>msg.sender</code>. The first entry is kept forever; later ones are appended and the latest is readable too.</p>
+      <div class="warnbox"><b>What this does and does not do.</b> An EOA commitment is evidence: a hash, dated by its block, that you can point to later. No contract can switch off an EOA's ECDSA key, so it cannot stop a quantum attacker from using that key. For that you need the vault on a smart account.</div>
+
+      <!-- ============================================================ GUIDE: SMART ACCOUNT -->
+      <h2 id="guide-sa">Guide: install the vault on a smart account</h2>
+      <p>The VaultValidator is an ERC-7579 validator module (module type <code>1</code>). One contract serves every account. Its install data is:</p>
+      <pre><code>moduleTypeId: 1
+module:       0xB40Edaad27E3b0CF5a713671003CA37AB417CA1d   <span class="c">// VaultValidator, Robinhood Chain 4663</span>
+initData:     abi.encode(address owner, bytes32 pqKeyHash)
+              <span class="c">// owner     = the ECDSA key that signs until the flip</span>
+              <span class="c">// pqKeyHash = public key hash for key index 0, or 0x00…00 to set it later</span></code></pre>
+      <p>Installing with a non-zero hash also records it in the Registry in the same transaction (<code>Registry.commitFor</code>).</p>
+
+      <h3>Option A: an account that already exists</h3>
+      <ol class="flow">
+        <li>In the app's <a href="app.html#backup">Backup key</a> tab choose <b>Smart account (ERC-7579)</b> and enter the smart account's address (not your EOA's).</li>
+        <li>Generate the seed, save it and prove the backup as in the wallet guide.</li>
+        <li>The app shows <code>moduleTypeId</code>, <code>module</code> and the encoded <code>initData</code> with your connected wallet as owner. Copy them.</li>
+        <li>Install the module from your account with its own SDK or app. Some accounts wrap install data in their own format; follow the account's documentation for that part.</li>
+        <li><b>Remove every other validator</b> from the account, and any executor module with its own sign-in.</li>
+        <li>Check the result in the <a href="#guide-status">Vault tab</a>: Module <span class="tag g">Installed</span>, Mode <span class="tag g">ECDSA</span>, next key index 0.</li>
+      </ol>
+
+      <h3>Option B: install while the account is created</h3>
+      <p>Account factories derive the account address from the install data, while the one-time key is bound to that address, so the key usually cannot be known in advance. The contract allows for that:</p>
+      <ol class="flow">
+        <li>Install the vault in the account's creation data with <code>pqKeyHash = 0</code>.</li>
+        <li>Compute the key hash for the (counterfactual) account address: in the app, enter that address in the Backup key tab.</li>
+        <li>In the account's <b>first operation</b>, batched with the deploy, have the account call <code>VaultValidator.resetBackupKey(pqKeyHash)</code>. That sets the key at index 0 and records it in the Registry.</li>
+      </ol>
+      <p>An account without a backup key keeps working with ECDSA and is <b>never flipped</b>: <code>flipFor</code> reverts with <code>NoBackupKey</code> and <code>flipForMany</code> skips it, because flipping it would lock it for good. Measured cost of deploying an account and setting its key: about 430k gas.</p>
+
+      <h3>Kernel v3.0 and v3.1</h3>
+      <p>Tested on Robinhood testnet against the real ERC-4337 v0.7 EntryPoint, with Quellkey as the Kernel <b>root validator</b> and no other validator:</p>
+      <pre><code>rootValidator = 0x01 ‖ VaultValidator address   <span class="c">// 0x01 = validator type</span></code></pre>
+      <p>With Quellkey as root validator, Kernel only accepts the <b>root nonce key (0)</b>; a validator-type nonce key fails with <code>AA23</code>. The rescue panel's <b>Kernel</b> option uses key 0. Measured: post-flip operations on Kernel used about 285–294k gas.</p>
+
+      <h3>Other accounts</h3>
+      <ul>
+        <li><b>ERC-7579 reference account</b> (and accounts that put the validator address in the nonce key): tested on testnet through its full life, including the flip and one-time-key operations at index 0 and 1.</li>
+        <li><b>Nexus:</b> not yet tested onchain. The rescue panel has an option for it, marked as untested.</li>
+        <li><b>Safe:</b> not supported. Safe owners can sign <code>execTransaction</code> directly, outside ERC-4337, so the vault cannot guard the account.</li>
+      </ul>
+      <div class="warnbox"><b>Quellkey must be the only way into the account.</b> It guards only what it validates.
+        <ul>
+          <li>Remove every other validator after installing. An ECDSA validator left installed stays breakable.</li>
+          <li>No executor modules with their own sign-in.</li>
+          <li>Not for Safe accounts.</li>
+        </ul>
+      </div>
+
+      <h3>Changing things before the flip</h3>
+      <ul>
+        <li><b>New backup key</b> (for example, the seed was lost): the account calls <code>resetBackupKey(newPqKeyHash)</code>. The key index starts again at 0 and the new hash is appended to the Registry.</li>
+        <li><b>New ECDSA owner:</b> the account calls <code>setOwner(newOwner)</code>.</li>
+        <li>Both revert with <code>AlreadyFlipped</code> after the flip, and <code>resetBackupKey</code> also reverts once the alarm has tripped, because the Registry is then closed.</li>
+      </ul>
+
+      <!-- ============================================================ GUIDE: STATUS -->
+      <h2 id="guide-status">Guide: check status</h2>
+      <h3>Scan any address</h3>
+      <p>The <a href="app.html#scan">Scan</a> tab needs no wallet. For any address it shows:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Row</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Type</td><td>Wallet (EOA) or contract / smart account.</td></tr>
+          <tr><td>Transactions sent</td><td>The address's nonce.</td></tr>
+          <tr><td>Public key onchain</td><td><span class="tag r">Exposed</span> if an EOA has sent at least one transaction, <span class="tag y">Not yet</span> if it has not. Not applicable to contracts.</td></tr>
+          <tr><td>Backup committed</td><td>Whether the Registry has an entry, with the latest key hash and number of entries.</td></tr>
+          <tr><td>First committed</td><td>Time of the block that holds the address's first <code>Committed</code> event (shown when the RPC allows the log query).</td></tr>
+          <tr><td>Vault module</td><td>For contracts: <span class="tag">Not installed</span>, <span class="tag g">Installed</span> or <span class="tag r">Flipped</span>, plus the key index.</td></tr>
+        </tbody>
+      </table></div>
+      <p>You can link straight to a scan: <code>app.html?addr=0x…#scan</code>.</p>
+      <h3>Vault status</h3>
+      <p>The <a href="app.html#vault">Vault</a> tab reads <code>accountData(account)</code>: whether the module is installed, the mode (<span class="tag g">ECDSA</span> before the flip, <span class="tag r">Post-quantum</span> after it), the ECDSA owner, the next key index and the current key hash.</p>
+      <h3>Alarm status</h3>
+      <p>The <a href="app.html#alarm">Alarm</a> tab shows <span class="tag g">Armed</span> or <span class="tag r">Tripped</span>, the threshold, the reveal delay, the guardian (none on mainnet), the seed, and each tier's bounty, state and challenge point.</p>
+
+      <!-- ============================================================ GUIDE: SIGN -->
+      <h2 id="guide-sign">Guide: sign after the flip</h2>
+      <p>After the flip the vault accepts only a one-time signature, exactly <b>2,176 bytes</b>:</p>
+      <pre><code>bytes 0 .. 31     nextPqKeyHash   <span class="c">// hash of the key for keyIndex + 1</span>
+bytes 32 .. 2175  WOTS+ signature over keccak256(userOpHash ‖ nextPqKeyHash)
+                  <span class="c">// with tweak keccak256(chainId ‖ vault ‖ account ‖ keyIndex)</span></code></pre>
+      <p>The <b>Sign after the flip</b> box in the <a href="app.html#vault">Vault</a> tab builds it for you:</p>
+      <ol class="flow">
+        <li>Enter the seed (<code>0x</code> + 64 hex), the account and the key index. Reading the vault status first fills in the account and the current index.</li>
+        <li>Paste the <code>userOpHash</code> of the operation you want to sign (from <code>EntryPoint.getUserOpHash</code>).</li>
+        <li>The page checks that the seed matches the key the vault expects at that index, then signs in your browser.</li>
+        <li>Put the output into <code>userOp.signature</code> and submit the operation. On success the vault moves the account to the next key.</li>
+      </ol>
+      <p>For most people the <a href="#rescue">Rescue</a> panel is easier: it builds, checks, signs and sends the operation in one place.</p>
+      <div class="warnbox"><b>One signature per key index.</b> The page remembers, in this browser, which operation it signed for each account and index, and refuses to sign a different one with the same index. If a signed operation did not land, send that same operation again instead of signing a new one.</div>
+
+      <!-- ============================================================ RESCUE -->
+      <h2 id="rescue">Guide: the rescue flow</h2>
+      <p>The <a href="app.html#vault">Rescue</a> panel moves funds from a flipped account with nothing but the seed. It needs no bundler: it sends the signed operation straight to the ERC-4337 EntryPoint from any connected wallet. That wallet pays the gas up front and the account pays it back, and it does not need to be quantum-safe.</p>
+      <ol class="flow">
+        <li><b>Enter</b> the flipped account, the seed, the action (<b>Send ETH</b> or <b>Custom call</b>), the destination (ideally a fresh wallet you control) and the amount.</li>
+        <li><b>Pick the account type.</b> It decides how the nonce selects the validator:
+          <div class="tbl"><table>
+            <thead><tr><th>Option</th><th>Nonce key</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>ERC-7579 reference / Rhinestone-style</td><td>validator address in the key (<code>validator &lt;&lt; 32</code>)</td><td><span class="tag g">Tested</span></td></tr>
+              <tr><td>Kernel v3.0 / v3.1</td><td><code>0</code> (Quellkey as root validator)</td><td><span class="tag g">Tested</span></td></tr>
+              <tr><td>Nexus</td><td>validator address as key</td><td><span class="tag y">Not tested onchain</span></td></tr>
+              <tr><td>Custom</td><td>your own uint192 hex value</td><td>—</td></tr>
+            </tbody>
+          </table></div>
+        </li>
+        <li><b>Build and check.</b> The page confirms the module is installed and flipped, and that the seed matches the key at the current index. It builds an ERC-7579 <code>execute</code> call, reads the nonce from the EntryPoint, and checks the account's balance plus EntryPoint deposit covers the amount and the maximum gas cost.</li>
+        <li><b>Dry run with a throwaway key.</b> It runs the whole <code>handleOps</code> once as an <code>eth_call</code>, with the vault's stored key hash swapped for a throwaway key's (a state override). A wrong account type, a missing balance or a failing call shows up here, before your real key signs anything. If the RPC does not support state overrides, the row says <span class="tag y">Not available on this RPC</span>.</li>
+        <li><b>Sign and send.</b> The page signs once with the real key, saves the signed operation in this browser, and calls <code>EntryPoint.handleOps</code> from your connected wallet. Or <b>Download signed op</b> to get a JSON file you can submit another way.</li>
+      </ol>
+      <h3>Gas settings used by the panel</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>verificationGasLimit</td><td>400,000 (post-flip operations need at least 350k)</td></tr>
+          <tr><td>callGasLimit</td><td>150,000 for ETH; for a custom call, the estimate × 1.5 + 30,000</td></tr>
+          <tr><td>preVerificationGas</td><td>80,000</td></tr>
+          <tr><td>maxFeePerGas</td><td>2 × the current fee</td></tr>
+        </tbody>
+      </table></div>
+      <p>If the operation runs but its inner call reverts, the key index still moves on. A one-time key that signs two different operations can be forged, so the panel refuses to sign a second, different operation with the same key index; if a signed operation did not land, it re-sends that same operation.</p>
+
+      <!-- ============================================================ SCHEME -->
+      <h2 id="scheme">Signature scheme</h2>
+      <p>The backup key is <b>WOTS+</b>, a hash-based one-time signature, built only on <code>keccak256</code>. Its security rests on the hash function alone, not on any curve.</p>
+      <pre><code>w = 16 · 64 message chains + 3 checksum chains = 67 · 15 steps
+T        = keccak256(uint256 chainId ‖ address vault ‖ address account ‖ uint256 keyIndex)
+sk[i]    = keccak256(seed ‖ T ‖ uint8 i)
+F(i,j,v) = keccak256(T ‖ uint8 i ‖ uint8 j ‖ v)
+pk[i]    = F^15(sk[i]);   pkHash = keccak256(pk[0] ‖ … ‖ pk[66])
+signature = 67 × 32 = 2,144 bytes</code></pre>
+      <h3>Signing and verifying</h3>
+      <p>The 32-byte message is split into 64 nibbles (digits 0–15). A checksum, the sum of <code>15 − digit</code> over those 64 digits, adds 3 more digits. For each of the 67 chains the signer reveals <code>F</code> applied <i>digit</i> times to the secret; the verifier applies the remaining <code>15 − digit</code> steps and checks that the hash of the 67 chain ends equals the committed <code>pkHash</code>. That is at most 1,005 hashes per verification. The checksum stops anyone from pushing a chain forward to sign a different message.</p>
+      <h3>Rotation</h3>
+      <p>Each key may sign exactly <b>once</b>. Every post-flip signature therefore names the hash of the next key, and the contract rotates to it in the same step:</p>
+      <pre><code>userOp.signature = nextPkHash (32 bytes) ‖ WOTS+(keccak256(userOpHash ‖ nextPkHash))   <span class="c">// 2,176 bytes</span></code></pre>
+      <h3>Domain binding</h3>
+      <p>The tweak <code>T</code> binds every key to one chain, one vault contract, one account and one index. The same seed used for the same account address on another chain gives unrelated keys, so a one-time key can never end up signing twice across chains. A new deployment of the vault also gets new keys.</p>
+      <h3>Cost</h3>
+      <p>Verifying one costs about <b>85–100k gas</b> typically and about <b>165k</b> in the worst case (all-zero digits). A full post-flip operation uses about 250k gas on the reference account. The 2,176-byte signature also adds calldata and L1 data cost.</p>
+
+      <!-- ============================================================ ALARM -->
+      <h2 id="alarm">The alarm</h2>
+      <p>The alarm holds three discrete-log challenges: <code>secp160r1</code>, <code>secp192r1</code> and <code>secp224r1</code>. Each challenge point Q is hashed onto the curve from a public seed, and the constructor re-checks that derivation, so no one ever knew its secret k.</p>
+      <p>Smaller curves should fall before secp256k1, the curve wallets use. Solving one is public, checked by the contract itself, and pays a bounty, so the first person able to do it has a reason to announce it onchain rather than keep quiet.</p>
+      <p>Breaking <b>secp192r1 or higher</b> trips the alarm, and the flag can never be reset. There is no guardian: the contract supports one, but Quellkey is deployed with the burn address in that role, so nobody can trip the alarm by hand. The trade-off: if curve keys were broken quietly and nobody claimed a bounty, nothing would trip early. The bounties are there to make claiming them the better deal.</p>
+      <p>When it trips, the Alarm records <code>trippedAtBlock</code> and emits <code>Tripped</code>. From then on the Registry refuses new entries and anyone may flip any installed account that has a backup key.</p>
+
+      <!-- ============================================================ BOUNTIES -->
+      <h2 id="bounties">Alarm tiers &amp; bounties</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Tier</th><th>Curve</th><th>Bits</th><th>Effect when solved</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td><code>secp160r1</code></td><td>160</td><td>Pays the bounty. Early warning only: below the threshold, does not trip.</td></tr>
+          <tr><td>1</td><td><code>secp192r1</code></td><td>192</td><td>Pays the bounty and <b>trips the alarm</b> (threshold tier).</td></tr>
+          <tr><td>2</td><td><code>secp224r1</code></td><td>224</td><td>Pays the bounty and trips the alarm if it has not tripped yet.</td></tr>
+        </tbody>
+      </table></div>
+      <p>secp256k1, the curve your wallet uses, is not a bounty. Live bounty amounts are in the app's <a href="app.html#alarm">Alarm</a> tab; <code>totalBounty()</code> returns the sum.</p>
+      <h3>Funding a bounty</h3>
+      <p>Anyone can add ETH to a tier with <code>fund(tier)</code>, from the app's <b>Fund a bounty</b> box or directly. A tier that is already broken cannot be funded. Bigger bounties make the alarm more credible: breaking a tier should always pay more than keeping quiet. Funds can only leave a tier as its bounty, to whoever solves it; there is no withdrawal.</p>
+      <h3>Claiming: commit, wait, reveal</h3>
+      <ol class="flow">
+        <li><b>Find k</b> with k·G = Q for the tier's challenge point.</li>
+        <li><b>Commit</b> <code>claimHash(k, you, salt) = keccak256(k ‖ you ‖ salt)</code> with <code>commitClaim(h)</code>. Your address is bound into the hash, so an answer seen in the mempool at reveal time cannot be redirected.</li>
+        <li><b>Wait 20 blocks.</b> The delay is counted in <code>block.number</code>, which on Robinhood Chain is the Ethereum L1 block number, so about 4 minutes. Even the sequencer cannot learn k before your commitment is locked.</li>
+        <li><b>Reveal</b> with <code>revealClaim(tier, k, salt)</code>. The contract checks 0 &lt; k &lt; n, computes k·G itself, compares it with Q, marks the tier broken, trips the alarm if the tier is at or above the threshold, and pays the whole bounty to you.</li>
+      </ol>
+      <p>The app's <b>Claim a bounty</b> box does both steps and keeps the salt in your browser between them. Errors you may see: <code>RevealTooEarly(block)</code>, <code>NoCommit</code> (wrong salt, wrong address or no commitment), <code>WrongKey</code>, <code>InvalidScalar</code>, <code>TierAlreadyBroken</code>. If the claimer is a contract that refuses ETH, the whole reveal reverts and the tier stays unbroken.</p>
+
+      <!-- ============================================================ SEED -->
+      <h2 id="seed">The alarm seed: nothing up our sleeve</h2>
+      <p>A bounty is only a real alarm if nobody already knows its answer. Quellkey's challenge points are <b>hashed onto the curve</b> from a public seed, so they are random-looking points whose discrete log nobody, including the deployer, has ever known.</p>
+      <h3>Where the seed came from</h3>
+      <pre><code>seed = keccak256(hash of Ethereum L1 block 26571878)
+     = 0x2a2dcb1fa1a3dfd77c7f4f39c06010f798e4f3de239caab1cf6e7d50ba461c56
+
+block 26571878 · hash 0x074d53ca97c98225d24463e0ec5cd4b0f0e4fcd3ddd63eaa77ec2c6d46e0c78b
+finalized, 2026-12-06 14:53:11 UTC, before the contracts were deployed</code></pre>
+      <h3>How a point is derived</h3>
+      <pre><code>for counter = 0, 1, 2, …
+  x = keccak256(seed ‖ uint8 tier ‖ uint32 counter) mod p
+  stop at the first x where x³ + ax + b is a square mod p
+y = the smaller of the two square roots</code></pre>
+      <p>The Alarm's constructor redoes this for every tier: it checks that each skipped counter really misses the curve (the value is a non-residue), that the final x matches, that the point is on the curve and that y is the smaller root. A deployer who tried to plant a point with a known key would fail the deploy.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Tier</th><th>Counter</th><th>Q.x</th><th>Q.y</th></tr></thead>
+        <tbody>
+          <tr><td>0 · secp160r1</td><td>1</td><td class="addr">0x48b04746722aee5bf489da09ec58f9482f22cb08</td><td class="addr">0x5799ab9430b50d1a1cbe0570fc728b711bd43813</td></tr>
+          <tr><td>1 · secp192r1</td><td>1</td><td class="addr">0xfcbb286bc30ada721cc4b8659caa249267467055890b35c</td><td class="addr">0x597255b5ff4b2bfce91f96c542ea1804b1efabaeb5032355</td></tr>
+          <tr><td>2 · secp224r1</td><td>0</td><td class="addr">0xe0794e36c5747642d6c7b2c5af0b3900b8304ce9218688c0abb99a60</td><td class="addr">0x7eff2657fef96edbb713c08afdf88209c68837c56a6dd8aeea2dc78f</td></tr>
+        </tbody>
+      </table></div>
+      <p>Anyone can check it: read <code>seed()</code> and <code>getTier(t)</code> from the Alarm, recompute the hash, and compare.</p>
+      <div class="note"><b>A note on the block.</b> The plan was to announce a future L1 block in advance. The deploy used block 26571878 instead, which was already finalized at deploy time. That does not give anyone a known key: every candidate point is a hash output, and choosing between hash outputs does not reveal the discrete log of any of them. What hashing onto the curve guarantees is that the points have no known secret; the block only fixes which hash was used.</div>
+
+      <!-- ============================================================ VALIDATOR -->
+      <h2 id="validator">Vault validator</h2>
+      <p>The vault is an ERC-7579 validator module for smart accounts such as Kernel or Nexus. It is tested end to end against the real ERC-4337 v0.7 EntryPoint and the ERC-7579 reference account, including the ERC-7562 rules bundlers enforce.</p>
+      <ul>
+        <li><b>Before the flip</b>, it accepts the owner's normal 65-byte ECDSA signature, over the <code>userOpHash</code> either raw or as an Ethereum signed message. High-s (malleated) signatures are rejected.</li>
+        <li><b>After the flip</b>, it accepts only the 2,176-byte one-time signature, and rotates to the next key on success.</li>
+        <li>ERC-1271 (<code>isValidSignatureWithSender</code>) answers for the ECDSA owner before the flip and always returns invalid after it, because a one-time signature cannot be checked from a view call without leaving the key usable twice.</li>
+        <li>Only the account itself can advance its key chain: <code>validateUserOp</code> fails unless the caller is the account. This stops anyone from burning one-time keys through the mempool.</li>
+        <li>Validation reads and writes only the module's own storage for that account and never reads the Alarm, so it stays within the ERC-7562 rules. Flipping is a separate transaction.</li>
+        <li>It can be installed while the account is created, with the backup key set in the first operation. An account with no backup key is never flipped.</li>
+      </ul>
+      <p>The owner may flip at any time. Once the alarm has tripped, anyone may flip any account, and the keeper does this in batches.</p>
+      <div class="warnbox"><b>Quellkey must be the only way into the account.</b> It guards only what it validates.
+        <ul>
+          <li>Remove every other validator after installing. An ECDSA validator left installed stays breakable.</li>
+          <li>No executor modules with their own sign-in.</li>
+          <li>Not for Safe accounts: Safe owners can sign <code>execTransaction</code> directly, outside ERC-4337.</li>
+        </ul>
+      </div>
+
+      <!-- ============================================================ REGISTRY -->
+      <h2 id="registry">Registry</h2>
+      <p>The registry keeps, per account, the first key hash, the latest one and the number of entries; the first is never overwritten. Every entry is also emitted as a <code>Committed</code> event, and the block of that event is its date, so the full dated history is public. It has no owner and stops accepting writes once the alarm trips.</p>
+      <p>It stores nothing time-based itself, on purpose: that lets the vault record a key while an account is being created, inside the validation rules bundlers enforce.</p>
+      <ul>
+        <li><code>commit</code> makes the caller's first entry; a second call reverts with <code>AlreadyCommitted</code>.</li>
+        <li><code>rotate</code> appends a new hash; the first stays readable.</li>
+        <li><code>commitFor</code> lets a validator module write for an ERC-7579 account, but only if the module is currently installed on that account, so the entry is still the account's own decision.</li>
+        <li>There is no delete.</li>
+      </ul>
+      <p>Plain wallets (EOAs) can commit directly. That creates a public, dated precommitment, but an EOA's key cannot be switched off by any contract. Full protection needs a smart account with the vault installed.</p>
+
+      <!-- ============================================================ KEEPER -->
+      <h2 id="keeper">Keeper, flipFor &amp; flipForMany</h2>
+      <p>There are three ways to flip an account:</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Who may call</th><th>Behaviour</th></tr></thead>
+        <tbody>
+          <tr><td><code>flip()</code></td><td>The account itself</td><td>Flips the calling account now, at any time.</td></tr>
+          <tr><td><code>flipFor(account)</code></td><td>The account's ECDSA owner at any time; anyone once the alarm has tripped</td><td>Strict: reverts with <code>NotAuthorized</code>, <code>NotInstalled</code>, <code>AlreadyFlipped</code> or <code>NoBackupKey</code>.</td></tr>
+          <tr><td><code>flipForMany(accounts)</code></td><td>Anyone, but only once the alarm has tripped</td><td>Reverts with <code>AlarmNotTripped</code> before the trip. Skips accounts that are not installed, already flipped or have no backup key.</td></tr>
+        </tbody>
+      </table></div>
+      <p>Every flip emits <code>Flipped(account, by, blockNumber)</code> and is permanent.</p>
+      <h3>The keeper</h3>
+      <p>The Quellkey keeper is a script that watches the Alarm. It builds its list of accounts from the vault's <code>Installed</code>, <code>BackupReset</code> and <code>Uninstalled</code> events, keeps the ones that would really flip (installed, not flipped, with a backup key) and, once the alarm has tripped, sends them to <code>flipForMany</code> in batches (80 per transaction by default). It runs under a wrapper that restarts it if it stops, and its wallet only pays gas.</p>
+      <p>Because <code>flipForMany</code> is permissionless after a trip, <b>anyone can run a backup keeper</b>. Nobody has to trust ours to be online.</p>
+
+      <!-- ============================================================ CONTRACTS -->
+      <h2 id="contracts">Contracts &amp; addresses</h2>
+      <h3>Robinhood Chain mainnet · 4663</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Contract</th><th>Address</th></tr></thead>
+        <tbody>
+          <tr><td>Alarm</td><td class="addr"><a href="https://robinhoodchain.blockscout.com/address/0xe905FDc191f36bDc9839192497205662D5ae0485" target="_blank" rel="noopener">0xe905FDc191f36bDc9839192497205662D5ae0485</a></td></tr>
+          <tr><td>Registry</td><td class="addr"><a href="https://robinhoodchain.blockscout.com/address/0x43bDcF1DEa3A820caC06473CD4cEa21A3588D4b3" target="_blank" rel="noopener">0x43bDcF1DEa3A820caC06473CD4cEa21A3588D4b3</a></td></tr>
+          <tr><td>VaultValidator</td><td class="addr"><a href="https://robinhoodchain.blockscout.com/address/0xB40Edaad27E3b0CF5a713671003CA37AB417CA1d" target="_blank" rel="noopener">0xB40Edaad27E3b0CF5a713671003CA37AB417CA1d</a></td></tr>
+          <tr><td>EntryPoint v0.7</td><td class="addr"><a href="https://robinhoodchain.blockscout.com/address/0x0000000071727De22E5E9d8BAf0edAc6f37da032" target="_blank" rel="noopener">0x0000000071727De22E5E9d8BAf0edAc6f37da032</a></td></tr>
+          <tr><td>Guardian</td><td class="addr">none: <code>0x000000000000000000000000000000000000dEaD</code></td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li>Deployed 2026-12-06, from block 131,539,767. RPC: <code>https://rpc.mainnet.chain.robinhood.com</code>. Explorer: <a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">robinhoodchain.blockscout.com</a>.</li>
+        <li>Constructor settings: threshold tier 1 (secp192r1), reveal delay 20 blocks, guardian <code>0x…dEaD</code>, the seed above. Registry and VaultValidator point at the Alarm; VaultValidator also points at the Registry.</li>
+        <li>Source verified via Sourcify (Solidity 0.8.24): Alarm and Registry show as exact match; VaultValidator as partial match (same runtime code, only the metadata hash differs).</li>
+        <li>Libraries: <code>WOTSPlus</code> (one-time signature verification) and <code>ShortWeierstrass</code> (curve arithmetic for the alarm).</li>
+      </ul>
+      <h3>Robinhood Chain testnet · 46630</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Contract</th><th>Address</th></tr></thead>
+        <tbody>
+          <tr><td>Alarm</td><td class="addr">0xfa7086233015C6Fa3E73D074dc62B85af28aEee3</td></tr>
+          <tr><td>Registry</td><td class="addr">0x49902BD1c49CeEaB88D8231cF762d711de5018ac</td></tr>
+          <tr><td>VaultValidator</td><td class="addr">0xab75827a73a333A250A4bb70b32f6070B6B157f5</td></tr>
+        </tbody>
+      </table></div>
+      <p>Explorer: <a href="https://explorer.testnet.chain.robinhood.com" target="_blank" rel="noopener">explorer.testnet.chain.robinhood.com</a>. Open the app against testnet with <code>app.html?chain=46630</code>. Keys are bound to the vault address and chain id, so testnet keys and mainnet keys are always different, even from the same seed.</p>
+
+      <!-- ============================================================ REF: ALARM -->
+      <h2 id="ref-alarm">Alarm reference</h2>
+      <h4>Write functions</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>fund(uint8 tier)</code> <span class="tag">payable</span></td><td>Adds <code>msg.value</code> to a tier's bounty. Reverts on a bad tier, zero value or a broken tier.</td></tr>
+          <tr><td><code>commitClaim(bytes32 h)</code></td><td>Step 1 of a claim: records the block of commitment <code>h</code>. Each hash can be committed once.</td></tr>
+          <tr><td><code>revealClaim(uint8 tier, uint256 k, bytes32 salt)</code></td><td>Step 2: after the reveal delay, checks k·G = Q, marks the tier broken, trips the alarm at or above the threshold, pays the bounty to the caller.</td></tr>
+          <tr><td><code>guardianTrip()</code></td><td>Lets the guardian raise the flag once. On mainnet the guardian is the burn address, so nobody can call it.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Read functions</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>tripped()</code></td><td>Whether the alarm has tripped.</td></tr>
+          <tr><td><code>trippedAtBlock()</code></td><td><code>block.number</code> (L1 block number on Robinhood Chain) of the trip; 0 before.</td></tr>
+          <tr><td><code>thresholdTier()</code></td><td>Lowest tier that trips the alarm (1 on mainnet).</td></tr>
+          <tr><td><code>revealDelay()</code></td><td>Blocks between commit and reveal (20 on mainnet).</td></tr>
+          <tr><td><code>guardian()</code> · <code>guardianUsed()</code></td><td>Guardian address and whether it has tripped the alarm.</td></tr>
+          <tr><td><code>seed()</code></td><td>The public seed the points were derived from.</td></tr>
+          <tr><td><code>getTier(uint8)</code> · <code>tiers()</code></td><td>Per tier: <code>qx</code>, <code>qy</code>, <code>bounty</code>, <code>counter</code>, <code>broken</code>.</td></tr>
+          <tr><td><code>tierInfo(uint8)</code></td><td>Curve name and bit size.</td></tr>
+          <tr><td><code>curve(uint8)</code></td><td>The curve parameters for a tier.</td></tr>
+          <tr><td><code>totalBounty()</code></td><td>Sum of the three bounties.</td></tr>
+          <tr><td><code>claimHash(k, claimer, salt)</code></td><td><code>keccak256(k ‖ claimer ‖ salt)</code>, the value to commit.</td></tr>
+          <tr><td><code>commitBlock(bytes32)</code></td><td>Block a claim hash was committed at; 0 if none.</td></tr>
+          <tr><td><code>TIERS()</code></td><td>3.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Events</h4>
+      <pre><code>Funded(uint8 indexed tier, address indexed from, uint256 amount, uint256 newBounty)
+ClaimCommitted(bytes32 indexed commitHash, address indexed claimer, uint256 blockNumber)
+TierBroken(uint8 indexed tier, address indexed claimer, uint256 k, uint256 bounty, uint256 blockNumber)
+Tripped(uint256 blockNumber, uint8 tier, bool byGuardian)</code></pre>
+      <h4>Errors</h4>
+      <p><code>BadTier</code> · <code>NoValue</code> · <code>TierAlreadyBroken</code> · <code>AlreadyCommitted</code> · <code>NoCommit</code> · <code>RevealTooEarly(revealableAt)</code> · <code>InvalidScalar</code> · <code>WrongKey</code> · <code>PayoutFailed</code> · <code>NotGuardian</code> · <code>AlreadyTripped</code> · constructor only: <code>BadThreshold</code>, <code>ZeroGuardian</code>, <code>BadDerivation(tier, counter)</code>.</p>
+
+      <!-- ============================================================ REF: REGISTRY -->
+      <h2 id="ref-registry">Registry reference</h2>
+      <h4>Write functions</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>commit(bytes32 pqKeyHash)</code></td><td>First entry for the caller (EOA or any contract).</td></tr>
+          <tr><td><code>rotate(bytes32 newHash)</code></td><td>Appends a new entry for the caller. Needs an existing entry.</td></tr>
+          <tr><td><code>commitFor(address account, bytes32 pqKeyHash)</code></td><td>Appends an entry for an ERC-7579 account. The caller must be a validator module currently installed on it (checked with <code>isModuleInstalled(1, caller, "")</code>).</td></tr>
+        </tbody>
+      </table></div>
+      <p>All three revert with <code>AlarmTripped</code> once the alarm has tripped and with <code>ZeroHash</code> for a zero hash.</p>
+      <h4>Read functions</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>commitmentOf(address)</code></td><td>Latest key hash and number of entries; zeros when none.</td></tr>
+          <tr><td><code>recordOf(address)</code></td><td><code>(latest, first, count)</code> in one read.</td></tr>
+          <tr><td><code>hasCommitment(address)</code></td><td>Whether the account has any entry.</td></tr>
+          <tr><td><code>countOf(address)</code></td><td>Number of entries.</td></tr>
+          <tr><td><code>alarm()</code></td><td>The Alarm address.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Events</h4>
+      <pre><code>Committed(address indexed account, bytes32 indexed pqKeyHash, uint256 index, address committer)
+<span class="c">// index 0 for the account's first entry, then 1, 2, …; the log's block dates the entry</span></code></pre>
+      <h4>Errors</h4>
+      <p><code>AlarmTripped</code> · <code>ZeroHash</code> · <code>AlreadyCommitted</code> · <code>NoCommitment</code> · <code>NotInstalledValidator</code>.</p>
+
+      <!-- ============================================================ REF: VAULT -->
+      <h2 id="ref-vault">VaultValidator reference</h2>
+      <h4>ERC-7579 lifecycle (called by the account)</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>onInstall(bytes data)</code></td><td><code>data = abi.encode(owner, pqKeyHash)</code>. Stores the owner and key for index 0; records a non-zero hash in the Registry.</td></tr>
+          <tr><td><code>onUninstall(bytes)</code></td><td>Deletes the account's data. Its Registry history stays.</td></tr>
+          <tr><td><code>isModuleType(uint256)</code></td><td><code>true</code> for type 1 (validator).</td></tr>
+          <tr><td><code>isInitialized(address)</code></td><td>Whether the module is installed for that account.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Before the flip (called by the account)</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>resetBackupKey(bytes32)</code></td><td>Sets or replaces the backup key, restarts at key index 0, appends to the Registry.</td></tr>
+          <tr><td><code>setOwner(address)</code></td><td>Changes the pre-flip ECDSA owner.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Flipping</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>flip()</code></td><td>The calling account flips itself.</td></tr>
+          <tr><td><code>flipFor(address)</code></td><td>Owner at any time; anyone after the trip.</td></tr>
+          <tr><td><code>flipForMany(address[])</code></td><td>Batch flip after the trip; skips what cannot flip.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Validation</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>validateUserOp(userOp, userOpHash)</code></td><td>Returns 0 (valid) or 1 (failed). ECDSA before the flip; 2,176-byte one-time signature after it, then rotates to the named next key.</td></tr>
+          <tr><td><code>isValidSignatureWithSender(sender, hash, data)</code></td><td>ERC-1271: <code>0x1626ba7e</code> for the owner's ECDSA signature before the flip; <code>0xffffffff</code> always after it.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Read functions</h4>
+      <div class="tbl"><table>
+        <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>accountData(address)</code></td><td><code>(owner, installed, flipped, keyIndex, pqKeyHash)</code>.</td></tr>
+          <tr><td><code>isFlipped(address)</code></td><td>Whether the account has flipped.</td></tr>
+          <tr><td><code>keyIndexOf(address)</code></td><td>Index of the one-time key that must sign next.</td></tr>
+          <tr><td><code>alarm()</code> · <code>registry()</code></td><td>The linked contracts.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Events</h4>
+      <pre><code>Installed(address indexed account, address indexed owner, bytes32 indexed pqKeyHash)
+Uninstalled(address indexed account)
+BackupReset(address indexed account, bytes32 indexed pqKeyHash)
+OwnerChanged(address indexed account, address indexed owner)
+Flipped(address indexed account, address indexed by, uint256 blockNumber)
+KeyRotated(address indexed account, uint64 newKeyIndex, bytes32 newPqKeyHash)</code></pre>
+      <h4>Errors</h4>
+      <p><code>AlreadyInstalled</code> · <code>NotInstalled</code> · <code>ZeroAddress</code> · <code>ZeroHash</code> · <code>NotAuthorized</code> · <code>AlarmNotTripped</code> · <code>AlreadyFlipped</code> · <code>NoBackupKey</code>.</p>
+
+      <!-- ============================================================ INTEGRATIONS -->
+      <h2 id="integrate">Integrations for wallets &amp; developers</h2>
+      <p>Everything is public and read-only to check. A wallet can show its users whether an address has a backup, whether its account is protected, and whether the alarm has tripped, with a few view calls.</p>
+      <h3>ABI snippets (human-readable, ethers v6)</h3>
+      <pre><code>const ABI = {
+  alarm: [
+    "function tripped() view returns (bool)",
+    "function trippedAtBlock() view returns (uint256)",
+    "function thresholdTier() view returns (uint8)",
+    "function revealDelay() view returns (uint64)",
+    "function totalBounty() view returns (uint256)",
+    "function getTier(uint8) view returns (tuple(uint256 qx,uint256 qy,uint256 bounty,uint32 counter,bool broken))",
+    "function tierInfo(uint8) view returns (string name,uint16 bits)",
+    "event Tripped(uint256 blockNumber,uint8 tier,bool byGuardian)",
+  ],
+  registry: [
+    "function commitmentOf(address) view returns (bytes32 pqKeyHash,uint256 count)",
+    "function recordOf(address) view returns (tuple(bytes32 latest,bytes32 first,uint64 count))",
+    "function commit(bytes32 pqKeyHash)",
+    "function rotate(bytes32 newHash)",
+    "event Committed(address indexed account,bytes32 indexed pqKeyHash,uint256 index,address committer)",
+  ],
+  vault: [
+    "function accountData(address) view returns (tuple(address owner,bool installed,bool flipped,uint64 keyIndex,bytes32 pqKeyHash))",
+    "function isFlipped(address) view returns (bool)",
+    "function keyIndexOf(address) view returns (uint64)",
+    "function flipFor(address)",
+    "function flipForMany(address[])",
+    "function resetBackupKey(bytes32)",
+    "event Flipped(address indexed account,address indexed by,uint256 blockNumber)",
+  ],
+};</code></pre>
+      <h3>Read status with ethers v6</h3>
+      <pre><code>import { ethers } from "ethers";
+
+const provider = new ethers.JsonRpcProvider(
+  "https://rpc.mainnet.chain.robinhood.com", 4663, { staticNetwork: true });
+
+const alarm    = new ethers.Contract("0xe905FDc191f36bDc9839192497205662D5ae0485", ABI.alarm, provider);
+const registry = new ethers.Contract("0x43bDcF1DEa3A820caC06473CD4cEa21A3588D4b3", ABI.registry, provider);
+const vault    = new ethers.Contract("0xB40Edaad27E3b0CF5a713671003CA37AB417CA1d", ABI.vault, provider);
+
+async function quellkeyStatus(addr) {
+  const [tripped, rec, acct] = await Promise.all([
+    alarm.tripped(),
+    registry.recordOf(addr),
+    vault.accountData(addr),
+  ]);
+  return {
+    alarmTripped: tripped,
+    committed:    rec.count &gt; 0n,
+    firstHash:    rec.first,
+    latestHash:   rec.latest,
+    vault: acct.installed
+      ? { flipped: acct.flipped, keyIndex: Number(acct.keyIndex), owner: acct.owner }
+      : null,
+  };
+}</code></pre>
+      <h3>Date a commitment</h3>
+      <p>The Registry stores no timestamps. The date of an entry is the block of its <code>Committed</code> log:</p>
+      <pre><code>const topic = ethers.id("Committed(address,bytes32,uint256,address)");
+const logs = await provider.getLogs({
+  address: "0x43bDcF1DEa3A820caC06473CD4cEa21A3588D4b3",
+  topics: [topic, ethers.zeroPadValue(addr, 32)],
+  fromBlock: 131539767,           <span class="c">// deploy block</span>
+});
+const first = logs.length ? await provider.getBlock(logs[0].blockNumber) : null;
+<span class="c">// new Date(first.timestamp * 1000)</span></code></pre>
+      <p>Some RPCs cap the block range of <code>eth_getLogs</code>; query in chunks if yours does.</p>
+      <h3>Watch for the trip</h3>
+      <pre><code>alarm.on("Tripped", (blockNumber, tier, byGuardian) =&gt; {
+  <span class="c">// warn users: the Registry is closed and installed accounts are being flipped</span>
+});
+<span class="c">// or poll: await alarm.tripped()</span></code></pre>
+      <h3>Notes for wallet builders</h3>
+      <ul>
+        <li>After an account flips, ERC-1271 always returns invalid: don't offer permits, off-chain orders or sign-in for it.</li>
+        <li>Flipped accounts need <code>verificationGasLimit</code> of at least 350k and a 2,176-byte signature in every operation.</li>
+        <li>Never sign two different operations with the same key index. Persist what you signed before you broadcast it.</li>
+        <li>The JS signer that matches the contracts is <code>site/js/wots.js</code> on this site (<code>publicKeyHash</code>, <code>sign</code>, <code>signUserOp</code>).</li>
+      </ul>
+
+      <!-- ============================================================ TRUST -->
+      <h2 id="trust">Limits &amp; known risks</h2>
+      <ul>
+        <li><b>Unaudited.</b> No external firm has audited the contracts. The parts that most need an outside review are <code>WOTSPlus.recoverPkHash</code> (inline assembly), <code>ShortWeierstrass</code> and <code>VaultValidator.validateUserOp</code>.</li>
+        <li><b>No admin keys.</b> The contracts are immutable: no upgrade, pause or withdrawal. That also means a bug cannot be patched in place; a fix would be a new deployment.</li>
+        <li><b>Your seed never leaves the browser.</b> If you lose it, a flipped account is lost. Before the flip you can replace it with <code>resetBackupKey</code>; after the flip nobody can.</li>
+        <li><b>The ECDSA owner controls everything before the flip</b>, including <code>setOwner</code>, <code>resetBackupKey</code> and uninstalling the module. The alarm must trip before secp256k1 falls; that is the whole premise.</li>
+        <li><b>No guardian.</b> Nobody can trip the alarm by hand. If curve keys were broken quietly and no bounty was claimed, nothing would trip early. You can always flip your own account yourself.</li>
+        <li><b>Other ways in.</b> Other validators, executors with their own sign-in, or Safe owners bypass Quellkey. It guards only what it validates.</li>
+        <li><b>EOAs get a record, not protection.</b> No contract can switch off an EOA's key.</li>
+        <li><b>One signature per key index.</b> Signing two different operations with one index can let anyone who saw both forge a third. The app guards against it in the browser it ran in; another device does not know what you signed.</li>
+        <li><b>Off-chain signatures stop after the flip.</b> ERC-1271 returns invalid, so permits (including Permit2), off-chain orders and sign-in with the account no longer work.</li>
+        <li><b>Gas.</b> Post-flip operations carry a 2,176-byte signature and need a verification gas limit of at least 350k. The rescue panel sets 400k.</li>
+        <li><b>The Registry closes at the trip.</b> After it, no one can commit, rotate or set a backup key, so an account without a key can no longer get one.</li>
+        <li><b>No bundler is assumed</b> on Robinhood Chain. The rescue panel submits <code>handleOps</code> directly from a wallet that pays the gas.</li>
+        <li><b>Account coverage.</b> Tested onchain: the ERC-7579 reference account and Kernel v3.0 / v3.1. Nexus is untested onchain. Safe is unsupported.</li>
+      </ul>
+
+      <!-- ============================================================ SECURITY -->
+      <h2 id="security">Security review</h2>
+      <p>Before launch the contracts went through an internal review: line-by-line reading, static analysis (Slither), randomised tests, and end-to-end runs on the real ERC-4337 v0.7 EntryPoint with an ERC-7579 reference account, with every validation step traced against the ERC-7562 rules bundlers enforce. It was done by the people who wrote the code. <b>It is not a substitute for an external audit.</b> The full write-up is on the <a href="security.html">Security</a> page.</p>
+      <ul>
+        <li><b>Fixed:</b> the Registry used block time and a growing list during account creation, which bundlers reject. It now stores first/latest/count per account and dates entries by their event.</li>
+        <li><b>Fixed:</b> one-time keys were bound only to the account address. They are now bound to chain, vault and account, so a seed reused on another chain cannot sign twice with one key.</li>
+        <li><b>Fixed:</b> the module can be installed while an account is created, with the key set in the first operation. An account without a key is never flipped.</li>
+        <li><b>Handled in the app:</b> one signature per key index, enforced by the rescue panel, plus a dry run with a throwaway key before your real key signs.</li>
+        <li><b>Design limit:</b> Quellkey guards only what it validates. Other validators, executors or Safe owners are separate ways in (see <a href="#validator">Vault validator</a>).</li>
+        <li><b>Alarm:</b> commit-reveal binds the claimer's address, the payout happens after the state change, a refused payout reverts the whole reveal, and the constructor re-checks every point's derivation.</li>
+        <li><b>ECDSA:</b> malleated (high-s) signatures are rejected.</li>
+      </ul>
+      <p>Testing: 35 tests (unit, randomised, and end to end against the real EntryPoint and the ERC-7579 reference account). On Robinhood testnet the reference account and Kernel v3.0 / v3.1 went through the full life: deploy and set key, ECDSA operation, trip, flip, ECDSA refused, one-time-key operations at index 0 and 1, old index refused.</p>
+      <p>Measured: one-time signature check 85–165k gas, full post-flip operation about 250k gas, account creation with the key about 430k gas.</p>
+
+      <!-- ============================================================ TOKEN -->
+      <h2 id="token">$QUELL</h2>
+      <p>$QUELL is the Quellkey community token, launched on <a href="https://ponsfamily.com" target="_blank" rel="noopener">Pons</a>. Its contract address is published only by <a href="https://x.com/Quellkey" target="_blank" rel="noopener">@Quellkey</a> on X and on this site. Any other address is not ours. More on the <a href="token.html">$QUELL page</a>.</p>
+      <div class="note"><b>The token has no role in the contracts' security.</b> The Alarm, Registry and VaultValidator do not reference any token. You do not need $QUELL to commit a backup key, install the vault, flip or rescue an account, and holding it changes nothing about how your account is protected. Nothing here is a promise about price or returns. Not financial advice.</div>
+
+      <!-- ============================================================ CHANGELOG -->
+      <h2 id="changelog">Changelog</h2>
+      <div class="cl">
+        <h4>2026-12-07</h4>
+        <ul>
+          <li>Docs expanded: quick start, glossary, step-by-step guides, full contract reference, integration notes. New <a href="faq.html">FAQ</a>.</li>
+        </ul>
+        <h4>2026-12-06 · Mainnet</h4>
+        <ul>
+          <li>Alarm, Registry and VaultValidator deployed on Robinhood Chain mainnet (4663), with no guardian, threshold secp192r1 and a 20-block reveal delay.</li>
+          <li>Alarm seed taken from Ethereum L1 block 26571878 (finalized before deploy).</li>
+          <li>Source verified via Sourcify.</li>
+        </ul>
+        <h4>2026-12-06 · Testnet</h4>
+        <ul>
+          <li>Public testnet set deployed on Robinhood testnet (46630) and verified.</li>
+          <li>Full life tested against the real EntryPoint v0.7 with the ERC-7579 reference account.</li>
+          <li>ZeroDev Kernel v3.0 and v3.1 tested with Quellkey as root validator. Finding: Kernel then only accepts the root nonce key (0); the rescue panel's Kernel option was fixed to use it.</li>
+        </ul>
+        <h4>2026-12-06 · Internal security review</h4>
+        <ul>
+          <li>Registry made ERC-7562 safe (first/latest/count, dated by events).</li>
+          <li>One-time keys bound to chain id and vault address as well as account.</li>
+          <li>Module installable at account creation, with the key set in the first operation; keyless accounts are never flipped.</li>
+          <li>Decision: no guardian (burn address).</li>
+        </ul>
+      </div>
+      <p style="margin-top:48px">Questions not covered here? See the <a href="faq.html">FAQ</a>, or ask on <a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a>. The team will never DM you first and will never ask for your seed.</p>
+    </article>
+  </div>
+</main>
+<footer><div class="wrap"><nav class="foot-links" aria-label="Footer"><a href="index.html">Product</a><a href="app.html">App</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a><a href="token.html">$QUELL</a><a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">Explorer</a><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></nav><div class="base"><span>Robinhood Chain · 4663</span><span>Unaudited. Not financial advice.</span></div></div></footer>
+<script>
+(function () {
+  var toc = document.querySelector(".tocwrap");
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var secs = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  var narrow = matchMedia("(max-width:900px)");
+  function setOpen() { if (narrow.matches) toc.removeAttribute("open"); else toc.setAttribute("open", ""); }
+  setOpen();
+  if (narrow.addEventListener) narrow.addEventListener("change", setOpen);
+  links.forEach(function (a) { a.addEventListener("click", function () { if (narrow.matches) toc.removeAttribute("open"); }); });
+  var current = null, ticking = false;
+  function update() {
+    ticking = false;
+    var idx = 0;
+    for (var i = 0; i < secs.length; i++) { if (secs[i] && secs[i].getBoundingClientRect().top < 140) idx = i; else break; }
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) idx = secs.length - 1;
+    var a = links[idx];
+    if (a === current) return;
+    if (current) current.classList.remove("on");
+    a.classList.add("on");
+    current = a;
+    if (!narrow.matches) {
+      var top = a.offsetTop, h = toc.clientHeight;
+      if (top < toc.scrollTop + 40 || top > toc.scrollTop + h - 60) toc.scrollTop = Math.max(0, top - h / 2);
+    }
+  }
+  addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update);
+  update();
+})();
+</script>
+</body>
+</html>

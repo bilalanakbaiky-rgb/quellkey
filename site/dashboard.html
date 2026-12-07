@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quellkey dashboard — live protocol and account status</title>
+<meta name="description" content="Live Quellkey dashboard: alarm status, curve bounties, backup-key commits, vault flips and your own account's quantum readiness on Robinhood Chain.">
+<meta name="theme-color" content="#eceef0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://quellkey.xyz/dashboard.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quellkey">
+<meta property="og:url" content="https://quellkey.xyz/dashboard.html">
+<meta property="og:title" content="Quellkey dashboard — live protocol and account status">
+<meta property="og:description" content="Alarm status, curve bounties, backup-key commits and vault flips, live from Robinhood Chain.">
+<meta property="og:image" content="https://quellkey.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://quellkey.xyz/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.dash{padding:120px 0 96px}
+.dash h1{font-weight:600;font-size:clamp(36px,4.4vw,56px);line-height:1.04;letter-spacing:-.04em;margin-top:16px}
+.dash h1 span{color:var(--ink-3)}
+.dash .sub{color:var(--ink-2);font-size:17px;max-width:720px;margin-top:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:28px}
+.toolbar .chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:99px;background:#fff;border:1px solid var(--line-2);font:500 12px var(--mono);color:var(--ink-2)}
+.toolbar .chip b{color:var(--ink);font-weight:600}
+.toolbar .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:22px}
+.kpi{padding:20px 20px 18px}
+.kpi .k{font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.kpi .v{font-size:30px;font-weight:600;letter-spacing:-.03em;margin-top:12px;line-height:1}
+.kpi .v small{font-size:14px;color:var(--ink-3);margin-left:4px;font-weight:500}
+.kpi .s{font-size:12.5px;color:var(--ink-3);margin-top:8px}
+.kpi .v.na{color:var(--ink-3)}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-top:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-top:18px}
+.panel{padding:26px 26px 22px;min-width:0}
+.panel h3{font-size:19px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.panel h3 .st{margin-left:auto}
+.panel p.m{color:var(--ink-2);font-size:14px;margin-top:6px}
+.st{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;font:600 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.st.g{background:var(--em-l);color:var(--em-d)}.st.r{background:#fee2e2;color:#b91c1c}.st.y{background:#fef3c7;color:#92400e}.st.n{background:#eceef0;color:var(--ink-2)}
+.chartbox{margin-top:18px;height:220px;position:relative}
+.chartbox svg{width:100%;height:100%;display:block}
+.chartbox .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-3);font-size:14px;text-align:center;padding:20px}
+.legend2{display:flex;gap:16px;margin-top:10px;font:500 12px var(--mono);color:var(--ink-3)}
+.legend2 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+.tbl th{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line-2)}
+.tbl td{padding:12px 8px;border-bottom:1px solid var(--line-2);font-family:var(--mono);font-size:12.5px;vertical-align:middle}
+.tbl td a{color:var(--em-d)}
+.tbl tr:last-child td{border-bottom:0}
+.feed{max-height:420px;overflow:auto;margin-top:8px}
+.bar-t{height:8px;border-radius:8px;background:var(--line-2);overflow:hidden;margin-top:8px}
+.bar-t i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#059669)}
+.kvl{margin-top:16px;border-top:1px solid var(--line-2)}
+.kvl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line-2);font-size:14px}
+.kvl span{color:var(--ink-2)}
+.kvl b{font:500 13px var(--mono);text-align:right;word-break:break-all}
+.kvl b a{color:var(--em-d)}
+.me-in{display:flex;gap:8px;margin-top:16px}
+.me-in input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fff;font:400 13.5px var(--mono);outline:0}
+.me-in input:focus{border-color:var(--em);box-shadow:0 0 0 4px rgba(16,185,129,.14)}
+.btn-s{height:44px;padding:0 16px;font-size:14px}
+.score{display:flex;align-items:center;gap:18px;margin-top:18px}
+.ring{width:96px;height:96px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:600;letter-spacing:-.03em}
+.score p{font-size:14px;color:var(--ink-2)}
+.score p strong{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.todo{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.todo a{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line-2);background:#fff;font-size:14px;color:var(--ink)}
+.todo a i{width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;font:700 12px var(--mono);font-style:normal;background:#eceef0;color:var(--ink-2)}
+.todo a.done i{background:var(--em-l);color:var(--em-d)}
+.todo a.done{color:var(--ink-3)}
+.todo a span{margin-left:auto;font:500 12px var(--mono);color:var(--em-d)}
+.ca2{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--dark);color:var(--on-dark)}
+.ca2 code{font:500 12.5px var(--mono);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d1fae5}
+.ca2 code.ph{color:#8a929c}
+.ca2 button{height:30px;padding:0 12px;border-radius:9px;border:0;background:#34d399;color:#111418;font:600 12px var(--mono);cursor:pointer}
+.ca2 button[disabled]{opacity:.4;cursor:default}
+.links2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links2 a{display:inline-flex;align-items:center;height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line-2);background:#fff;font:500 12.5px var(--mono);color:var(--ink)}
+.links2 a.off{opacity:.45;pointer-events:none}
+.mono{font-family:var(--mono)}
+.muted{color:var(--ink-3)}
+.dot.ok{background:var(--em)}
+.note{margin-top:18px;font-size:13px;color:var(--ink-3)}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid,.grid3{grid-template-columns:1fr}}
+@media (max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}.links{display:none}.panel{padding:20px}}
+</style>
+</head>
+<body>
+
+<header class="nav solid" id="nav">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk0b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk0c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk0b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk0b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk0b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk0b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk0b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk0b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk0b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk0b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk0b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk0b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk0b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk0b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk0b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk0c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk0c)"/></svg>Quellkey</a>
+    <nav class="links" aria-label="Main"><a href="index.html">Product</a><a href="dashboard.html" aria-current="page">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a></nav>
+    <div class="right">
+      <a class="soc" href="https://x.com/Quellkey" target="_blank" rel="noopener" aria-label="Quellkey on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z"/></svg></a><a class="soc" href="https://t.me/quellkey" target="_blank" rel="noopener" aria-label="Quellkey on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a>
+      <span class="pill" id="netPill"><span class="dot" id="netDot"></span><span id="netTxt">…</span></span>
+      <a class="btn btn-ink" href="app.html">Launch app</a>
+      <details class="mmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></summary><div class="mmenu-list"><a href="index.html">Product</a><a href="dashboard.html" aria-current="page">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html">FAQ</a><span class="sep"></span><div class="soc2"><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></div></div></details><script>document.addEventListener("click",function(e){document.querySelectorAll("details.mmenu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+    </div>
+  </div>
+</header>
+
+<main class="dash">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Dashboard · live from Robinhood Chain</span>
+    <h1>Protocol status. <span>Your readiness.</span></h1>
+    <p class="sub">Everything here is read straight from the contracts on Robinhood Chain, refreshed every 15 seconds. Nothing comes from a server we control, and every number links to the explorer so you can check it yourself.</p>
+
+    <div class="toolbar">
+      <span class="chip"><span class="dot" id="tbDot"></span>Block <b id="tbBlock">—</b></span>
+      <span class="chip">Updated <b id="tbAge">—</b></span>
+      <span class="chip">RPC <b id="tbRpc">—</b></span>
+      <span class="sp"></span>
+      <button class="btn btn-line btn-s" id="refresh">Refresh</button>
+    </div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="k"><span class="dot" id="kAlarmDot"></span>Alarm</div><div class="v" id="kAlarm">—</div><div class="s" id="kAlarmS">public, no admin</div></div>
+      <div class="card kpi"><div class="k">Threshold</div><div class="v" id="kThr">—</div><div class="s">curve that trips it</div></div>
+      <div class="card kpi"><div class="k">Bounty pool</div><div class="v na" id="kPool">—</div><div class="s">across 3 curves</div></div>
+      <div class="card kpi"><div class="k">Accounts</div><div class="v na" id="kAcc">—</div><div class="s">with a backup key</div></div>
+      <div class="card kpi"><div class="k">Commits</div><div class="v na" id="kCom">—</div><div class="s" id="kComS">incl. rotations</div></div>
+      <div class="card kpi"><div class="k">Vaults</div><div class="v na" id="kVault">—</div><div class="s" id="kVaultS">installed · flipped</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card panel">
+        <h3>Backup keys committed <span class="st n" id="chSt">loading</span></h3>
+        <p class="m">Cumulative accounts with a post-quantum backup key, and new commits per period, since the contracts went live.</p>
+        <div class="chartbox" id="chart"><div class="empty">Loading commit history…</div></div>
+        <div class="legend2"><span><i style="background:#10b981"></i>accounts (cumulative)</span><span><i style="background:#d1fae5;border:1px solid #6ee7b7"></i>commits per period</span></div>
+      </div>
+      <div class="card panel" id="me">
+        <h3>Your readiness <span class="st n" id="meSt">no address</span></h3>
+        <p class="m">Connect or paste any address. Read-only: nothing is signed here.</p>
+        <div class="me-in"><input id="meAddr" placeholder="0x… address or smart account" spellcheck="false" autocomplete="off"><button class="btn btn-ink btn-s" id="meGo">Check</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn btn-line btn-s" id="meConnect" style="height:36px">Use my wallet</button></div>
+        <div class="score" id="meScore" hidden>
+          <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#eceef0" stroke-width="4"/><circle id="meArc" cx="18" cy="18" r="15.5" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100" pathLength="100"/></svg><b id="mePct">0</b></div>
+          <p><strong id="meHead">—</strong><span id="meLine">—</span></p>
+        </div>
+        <div class="kvl" id="meKv"></div>
+        <div class="todo" id="meTodo"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card panel">
+        <h3>Curve bounties <span class="st g" id="tierSt">armed</span></h3>
+        <p class="m">Three public keys on weak curves with real ETH on them. Nobody knows the private keys. Solving one onchain is proof that curve cryptography is breaking, and tiers at or above the threshold trip the alarm.</p>
+        <table class="tbl"><thead><tr><th>Tier</th><th>Curve</th><th>Security</th><th>Bounty</th><th>Role</th><th>Status</th></tr></thead><tbody id="tiers"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody></table>
+        <div class="kvl" id="alKv"></div>
+      </div>
+      <div class="card panel">
+        <h3>$QUELL</h3>
+        <p class="m">The community token of Quellkey, live on Pons. Only trust this address, the one on quellkey.xyz and the one posted by @Quellkey.</p>
+        <div class="ca2"><code id="caAddr" class="ph">Coming soon</code><button id="caCopy" disabled>Copy</button></div>
+        <div class="links2"><a id="lPons" class="off" target="_blank" rel="noopener">Buy on Pons ↗</a><a id="lTok" class="off" target="_blank" rel="noopener">Token on Blockscout ↗</a><a href="token.html">About $QUELL</a></div>
+        <p class="note">The token has no role in the security of the contracts. Nothing here is financial advice.</p>
+        <h3 style="margin-top:26px">Contracts</h3>
+        <div class="kvl" id="ctKv"></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card panel">
+        <h3>Recent commits <span class="st n" id="feedSt">—</span></h3>
+        <p class="m">Newest backup-key commitments. Only a hash of the key goes onchain: the seed never leaves the owner's browser.</p>
+        <div class="feed"><table class="tbl"><thead><tr><th>Account</th><th>Key hash</th><th>#</th><th>Block</th><th>Tx</th></tr></thead><tbody id="feed"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody></table></div>
+      </div>
+      <div class="card panel">
+        <h3>Vault activity <span class="st n" id="vfSt">—</span></h3>
+        <p class="m">Smart accounts that installed the Quellkey vault, and any flips to the backup key. Before the alarm trips, only an account itself can flip.</p>
+        <div class="feed"><table class="tbl"><thead><tr><th>Event</th><th>Account</th><th>Block</th></tr></thead><tbody id="vfeed"><tr><td colspan="3" class="muted">Loading…</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <div class="card panel"><h3>What the alarm watches</h3><p class="m">It does not watch the news. It only reacts to math: a valid private key for one of the bounty curves, submitted with commit-and-reveal so nobody can front-run it. Read <a href="docs.html#alarm" style="color:var(--em-d)">how the alarm works</a>.</p></div>
+      <div class="card panel"><h3>What happens if it trips</h3><p class="m">Vault accounts stop accepting curve signatures and accept only their one-time hash-based keys. Anyone can run the flip for everyone with <span class="mono">flipForMany</span>. See <a href="security.html" style="color:var(--em-d)">the security model</a>.</p></div>
+      <div class="card panel"><h3>Verify, don't trust</h3><p class="m">Contract source is verified on Blockscout and Sourcify. Every deploy, test and check is on the <a href="proof.html" style="color:var(--em-d)">proof page</a>.</p></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="base"><span id="ftNet">Robinhood Chain</span><span>Unaudited by an external firm. Immutable contracts · No admin keys · Read-only dashboard.</span></div>
+  </div>
+</footer>
+
+<script type="module">
+import { NET, DEPLOYED, TOKEN, SUPABASE, NO_GUARDIAN, CHAIN_ID } from "./js/config.js";
+import { ethers, provider, read, eth, short, link, RPC_URL, connect, logsSince } from "./js/chain.js";
+
+const $ = (id) => document.getElementById(id);
+const CURVES = [["secp160r1", 160, "~80-bit"], ["secp192r1", 192, "~96-bit"], ["secp224r1", 224, "~112-bit"]];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const A = (kind, v, txt) => `<a href="${link(kind, v)}" target="_blank" rel="noopener">${esc(txt ?? short(v))}</a>`;
+const TOP = {
+  committed: ethers.id("Committed(address,bytes32,uint256,address)"),
+  installed: ethers.id("Installed(address,address,bytes32)"),
+  flipped: ethers.id("Flipped(address,address,uint256)"),
+  uninstalled: ethers.id("Uninstalled(address)"),
+};
+let lastOk = 0, head = 0;
+
+$("netTxt").textContent = NET.name; $("ftNet").textContent = NET.name;
+$("tbRpc").textContent = RPC_URL.startsWith(location.origin) ? "relay" : new URL(RPC_URL).host.replace(/^rpc\./, "");
+
+// ---------- logs, fetched in chunks and cached between refreshes ----------
+const tsCache = new Map();
+const cache = { from: NET.deployBlock || 0, to: (NET.deployBlock || 1) - 1, reg: [], vault: [] };
+let step = 200000;
+async function logsRange(address, from, to) {
+  const out = [];
+  for (let a = from; a <= to; ) {
+    const b = Math.min(to, a + step - 1);
+    try { out.push(...(await provider.getLogs({ address, fromBlock: a, toBlock: b }))); a = b + 1; }
+    catch (e) { if (step <= 2000) throw e; step = Math.floor(step / 4); }
+  }
+  return out;
+}
+async function syncLogs(latest) {
+  if (latest <= cache.to) return;
+  const from = cache.to + 1;
+  let r, v;
+  try { [r, v] = await Promise.all([logsSince(NET.contracts.registry, from), logsSince(NET.contracts.vault, from)]); }
+  catch { [r, v] = await Promise.all([logsRange(NET.contracts.registry, from, latest), logsRange(NET.contracts.vault, from, latest)]); }
+  const seenKey = new Set(cache.reg.concat(cache.vault).map((l) => l.transactionHash + ":" + l.logIndex));
+  const fresh = (l) => !seenKey.has(l.transactionHash + ":" + l.logIndex);
+  cache.reg.push(...r.filter((l) => l.topics[0] === TOP.committed && fresh(l)));
+  cache.vault.push(...v.filter((l) => [TOP.installed, TOP.flipped, TOP.uninstalled].includes(l.topics[0]) && fresh(l)));
+  for (const l of r.concat(v)) if (l.timeStamp) tsCache.set(l.blockNumber, l.timeStamp);
+  cache.to = latest;
+}
+const addrOf = (topic) => ethers.getAddress("0x" + topic.slice(26));
+
+// ---------- block timestamps (few calls: only bucket edges + feed rows) ----------
+async function ts(n) {
+  if (tsCache.has(n)) return tsCache.get(n);
+  const b = await provider.getBlock(n); const t = b ? b.timestamp : 0; tsCache.set(n, t); return t;
+}
+const ago = (t) => { const s = Math.max(0, Date.now() / 1000 - t); return s < 90 ? `${Math.round(s)}s ago` : s < 5400 ? `${Math.round(s / 60)}m ago` : s < 172800 ? `${Math.round(s / 3600)}h ago` : `${Math.round(s / 86400)}d ago`; };
+
+// ---------- chart ----------
+async function drawChart(latest) {
+  const box = $("chart"), logs = cache.reg, start = NET.deployBlock || 0;
+  if (!logs.length) { box.innerHTML = `<div class="empty">No backup keys committed yet.<br>Be the first: <a href="app.html#backup" style="color:var(--em-d)">commit yours</a>.</div>`; $("chSt").textContent = "0 so far"; return; }
+  const N = 24, span = Math.max(1, latest - start), w = span / N;
+  const edges = Array.from({ length: N + 1 }, (_, i) => Math.round(start + i * w));
+  const per = new Array(N).fill(0), cum = new Array(N).fill(0), seen = new Set(), firstIdx = [];
+  for (const l of logs) { const i = Math.min(N - 1, Math.floor((l.blockNumber - start) / w)); per[i]++; if (!seen.has(l.topics[1])) { seen.add(l.topics[1]); firstIdx.push(i); } }
+  for (const i of firstIdx) for (let j = i; j < N; j++) cum[j]++;
+  let t0 = 0, t1 = 0;
+  try { [t0, t1] = await Promise.all([ts(start), ts(latest)]); } catch {}
+  const W = 640, H = 220, pl = 34, pr = 8, pt = 10, pb = 26, iw = W - pl - pr, ih = H - pt - pb;
+  const maxC = Math.max(1, ...cum), maxP = Math.max(1, ...per), bw = iw / N;
+  const x = (i) => pl + i * bw, yC = (v) => pt + ih - (v / maxC) * ih, yP = (v) => pt + ih - (v / maxP) * ih * 0.55;
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Backup keys committed over time">`;
+  for (let g = 0; g <= 4; g++) { const y = pt + (ih * g) / 4; s += `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#e6e9ec" stroke-width="1"/><text x="${pl - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#8a929c" font-family="JetBrains Mono">${Math.round(maxC * (1 - g / 4))}</text>`; }
+  per.forEach((v, i) => { if (v) s += `<rect x="${x(i) + 2}" y="${yP(v)}" width="${bw - 4}" height="${pt + ih - yP(v)}" rx="3" fill="#d1fae5" stroke="#6ee7b7"/>`; });
+  const pts = cum.map((v, i) => `${x(i) + bw / 2},${yC(v)}`).join(" ");
+  s += `<polygon points="${x(0) + bw / 2},${pt + ih} ${pts} ${x(N - 1) + bw / 2},${pt + ih}" fill="rgba(16,185,129,.10)"/>`;
+  s += `<polyline points="${pts}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const fmt = (t) => t ? new Date(t * 1000).toISOString().slice(5, 16).replace("T", " ") + " UTC" : "";
+  s += `<text x="${pl}" y="${H - 6}" font-size="10" fill="#8a929c" font-family="JetBrains Mono">${fmt(t0)}</text><text x="${W - pr}" y="${H - 6}" text-anchor="end" font-size="10" fill="#8a929c" font-family="JetBrains Mono">now</text></svg>`;
+  box.innerHTML = s;
+  $("chSt").textContent = `${seen.size} accounts`; $("chSt").className = "st g";
+}
+
+// ---------- feeds ----------
+async function drawFeeds() {
+  const rows = cache.reg.slice(-25).reverse();
+  $("feedSt").textContent = cache.reg.length ? `${cache.reg.length} total` : "none yet";
+  $("feed").innerHTML = rows.length ? rows.map((l) => {
+    const [index] = ethers.AbiCoder.defaultAbiCoder().decode(["uint256", "address"], l.data);
+    return `<tr><td>${A("address", addrOf(l.topics[1]))}</td><td class="muted">${l.topics[2].slice(0, 10)}…</td><td>${index}</td><td>${l.blockNumber.toLocaleString("en-US")}</td><td>${A("tx", l.transactionHash, "view ↗")}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="muted">No commits yet. <a href="app.html#backup">Be the first</a>.</td></tr>`;
+  const v = cache.vault.slice(-25).reverse();
+  const inst = new Set(), flip = new Set();
+  for (const l of cache.vault) { const a = l.topics[1]; if (l.topics[0] === TOP.installed) inst.add(a); else if (l.topics[0] === TOP.uninstalled) inst.delete(a); else flip.add(a); }
+  $("kVault").innerHTML = `${inst.size}<small>· ${flip.size}</small>`; $("kVault").classList.remove("na");
+  $("vfSt").textContent = `${inst.size} installed`;
+  const name = { [TOP.installed]: ["Installed", "g"], [TOP.flipped]: ["Flipped", "y"], [TOP.uninstalled]: ["Uninstalled", "n"] };
+  $("vfeed").innerHTML = v.length ? v.map((l) => { const [n, c] = name[l.topics[0]]; return `<tr><td><span class="st ${c}">${n}</span></td><td>${A("address", addrOf(l.topics[1]))}</td><td>${A("tx", l.transactionHash, l.blockNumber.toLocaleString("en-US"))}</td></tr>`; }).join("")
+    : `<tr><td colspan="3" class="muted">No vaults installed yet. Smart-account owners can install it from <a href="app.html#backup">the app</a>.</td></tr>`;
+}
+
+// ---------- protocol ----------
+async function protocol() {
+  const [tripped, thr, total, tiers, guardian, delay] = await Promise.all([
+    read.alarm.tripped(), read.alarm.thresholdTier(), read.alarm.totalBounty(),
+    Promise.all([0, 1, 2].map((t) => read.alarm.getTier(t))), read.alarm.guardian(), read.alarm.revealDelay(),
+  ]);
+  const th = Number(thr);
+  $("kAlarm").textContent = tripped ? "Tripped" : "Armed";
+  $("kAlarmDot").className = "dot " + (tripped ? "red" : "ok");
+  $("kAlarmS").textContent = tripped ? "vaults may flip now" : "no curve broken";
+  $("kThr").textContent = CURVES[th][0];
+  $("kPool").innerHTML = `${eth(total)}<small>ETH</small>`; $("kPool").classList.remove("na");
+  $("tierSt").textContent = tripped ? "tripped" : "armed"; $("tierSt").className = "st " + (tripped ? "r" : "g");
+  $("tiers").innerHTML = tiers.map((t, i) => `<tr><td>${i}</td><td>${CURVES[i][0]}</td><td>${CURVES[i][2]}</td><td>${eth(t.bounty)} ETH</td><td>${i < th ? "warning shot" : "trips alarm"}</td><td><span class="st ${t.broken ? "r" : "g"}">${t.broken ? "broken" : "unbroken"}</span></td></tr>`).join("");
+  const noG = guardian.toLowerCase() === NO_GUARDIAN;
+  $("alKv").innerHTML = `<div><span>Guardian</span><b>${noG ? "none (no manual trigger)" : A("address", guardian)}</b></div><div><span>Reveal delay</span><b>${delay} blocks</b></div><div><span>Contract</span><b>${A("address", NET.contracts.alarm)}</b></div>`;
+}
+
+// ---------- account ----------
+let meAddr = null;
+async function account(addr) {
+  if (!addr) return;
+  if (!ethers.isAddress(addr)) { $("meSt").textContent = "invalid"; $("meSt").className = "st r"; return; }
+  meAddr = ethers.getAddress(addr);
+  $("meSt").textContent = "reading"; $("meSt").className = "st n";
+  const [code, nonce, bal, rec, vd, tripped] = await Promise.all([
+    provider.getCode(meAddr), provider.getTransactionCount(meAddr), provider.getBalance(meAddr),
+    read.registry.commitmentOf(meAddr), read.vault.accountData(meAddr).catch(() => null), read.alarm.tripped(),
+  ]);
+  const isSA = code && code !== "0x", committed = rec.pqKeyHash !== ethers.ZeroHash, inst = !!vd?.installed, flipped = !!vd?.flipped;
+  const exposed = !isSA && nonce > 0;
+  // readiness: committed backup key (50) + vault protection for smart accounts (40) + not yet exposed bonus (10)
+  let pct = (committed ? 50 : 0) + (isSA ? (inst ? 40 : 0) : 30) + (!exposed ? 10 : committed ? 10 : 0);
+  if (!isSA && !committed) pct = exposed ? 5 : 15;
+  pct = Math.min(100, pct);
+  $("meScore").hidden = false; $("mePct").textContent = pct;
+  $("meArc").setAttribute("stroke-dasharray", `${pct} 100`); $("meArc").setAttribute("stroke", pct >= 80 ? "#10b981" : pct >= 40 ? "#f59e0b" : "#ef4444");
+  $("meHead").textContent = pct >= 80 ? "Quantum-ready" : committed ? "Backup key committed" : "Not protected yet";
+  $("meLine").textContent = isSA ? (inst ? (flipped ? "Vault flipped: this account now signs with its hash-based key." : "Vault installed: it can switch to the backup key.") : "Smart account without the Quellkey vault.") : exposed ? `Public key exposed by ${nonce} sent transaction${nonce === 1 ? "" : "s"}.` : "No transactions sent yet, so the public key is not exposed.";
+  $("meSt").textContent = pct >= 80 ? "ready" : committed ? "partial" : "at risk"; $("meSt").className = "st " + (pct >= 80 ? "g" : committed ? "y" : "r");
+  $("meKv").innerHTML = [
+    ["Address", A("address", meAddr)], ["Type", isSA ? "smart account" : "EOA (key pair)"], ["Balance", `${eth(bal, 5)} ETH`],
+    ["Transactions sent", nonce.toLocaleString("en-US")], ["Public key", exposed ? '<span class="st r">exposed</span>' : isSA ? '<span class="st n">n/a</span>' : '<span class="st g">hidden</span>'],
+    ["Backup key", committed ? `<span class="st g">committed</span> ×${rec.count}` : '<span class="st r">none</span>'],
+    ...(committed ? [["Key hash", `${rec.pqKeyHash.slice(0, 14)}…`]] : []),
+    ...(isSA ? [["Vault", inst ? (flipped ? '<span class="st y">flipped</span>' : '<span class="st g">installed</span>') : '<span class="st n">not installed</span>'], ...(inst ? [["Next key index", String(vd.keyIndex)]] : [])] : []),
+  ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+  const todo = [
+    [committed, "Commit a post-quantum backup key", "app.html#backup"],
+    ...(isSA ? [[inst, "Install the Quellkey vault on this account", "app.html#backup"]] : [[false, "Hold long-term funds in a smart account with the vault", "docs.html"]]),
+    [false, tripped ? "Alarm tripped: flip and move funds" : "Bookmark the rescue flow for after a flip", "app.html#vault"],
+  ];
+  $("meTodo").innerHTML = todo.map(([d, t, h]) => `<a href="${h}" class="${d ? "done" : ""}"><i>${d ? "✓" : "→"}</i>${t}<span>${d ? "done" : "open"}</span></a>`).join("");
+  history.replaceState(null, "", "?addr=" + meAddr);
+}
+$("meGo").onclick = () => account($("meAddr").value.trim()).catch((e) => { $("meSt").textContent = "error"; console.warn(e); });
+$("meAddr").addEventListener("keydown", (e) => { if (e.key === "Enter") $("meGo").click(); });
+$("meConnect").onclick = async () => { try { const w = await connect(); $("meAddr").value = w.address; account(w.address); } catch (e) { $("meSt").textContent = e.message?.slice(0, 40) || "no wallet"; $("meSt").className = "st r"; } };
+const qa = new URLSearchParams(location.search).get("addr");
+if (qa) { $("meAddr").value = qa; }
+
+// ---------- contracts + token ----------
+$("ctKv").innerHTML = [["Alarm", NET.contracts.alarm], ["Registry", NET.contracts.registry], ["Vault validator", NET.contracts.vault]]
+  .map(([n, a]) => `<div><span>${n}</span><b>${a ? A("address", a) : "—"}</b></div>`).join("") + `<div><span>Chain</span><b>${NET.name} · ${CHAIN_ID}</b></div>`;
+(function tokenBox() {
+  const code = $("caAddr"), btn = $("caCopy"), ok = (v) => typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v);
+  let shown = null;
+  const show = (ca) => {
+    if (!ok(ca) || ca === shown) return; shown = ca;
+    code.textContent = ca; code.title = ca; code.classList.remove("ph"); btn.disabled = false;
+    $("lPons").href = "https://ponsfamily.com/launchpad/" + ca.toLowerCase(); $("lPons").classList.remove("off");
+    $("lTok").href = "https://robinhoodchain.blockscout.com/token/" + ca; $("lTok").classList.remove("off");
+  };
+  btn.onclick = async () => { if (!shown) return; try { await navigator.clipboard.writeText(shown); btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1400); } catch {} };
+  if (ok(TOKEN.ca)) return show(TOKEN.ca);
+  if (!SUPABASE.url || !SUPABASE.key) return;
+  const url = `${SUPABASE.url.replace(/\/$/, "")}/rest/v1/site_config?key=eq.token_ca&select=value`;
+  (async function poll() {
+    try { const r = await fetch(url, { headers: { apikey: SUPABASE.key }, cache: "no-store" }); if (r.ok) show((await r.json())[0]?.value); } catch {}
+    if (!shown) setTimeout(poll, 20000);
+  })();
+})();
+
+// ---------- refresh loop ----------
+let busy = false;
+async function refresh() {
+  if (busy) return; busy = true;
+  try {
+    head = await provider.getBlockNumber();
+    $("tbBlock").textContent = "#" + head.toLocaleString("en-US"); $("tbDot").className = "dot ok";
+    if (!DEPLOYED) { $("kAlarm").textContent = "Pre-launch"; return; }
+    await protocol();
+    try {
+      await syncLogs(head);
+      const accts = new Set(cache.reg.map((l) => l.topics[1]));
+      $("kAcc").textContent = accts.size.toLocaleString("en-US"); $("kAcc").classList.remove("na");
+      $("kCom").textContent = cache.reg.length.toLocaleString("en-US"); $("kCom").classList.remove("na");
+      await drawFeeds(); await drawChart(head);
+    } catch (e) { console.warn("logs:", e.message); $("chSt").textContent = "history unavailable"; }
+    if (meAddr) await account(meAddr);
+    lastOk = Date.now();
+  } catch (e) {
+    console.warn("dashboard:", e.message); $("tbDot").className = "dot red"; $("tbBlock").textContent = "offline";
+  } finally { busy = false; }
+}
+$("refresh").onclick = refresh;
+setInterval(() => { $("tbAge").textContent = lastOk ? Math.round((Date.now() - lastOk) / 1000) + "s ago" : "—"; }, 1000);
+await refresh();
+if (qa) account(qa).catch(() => {});
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>

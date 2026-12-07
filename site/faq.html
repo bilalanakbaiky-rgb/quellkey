@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quellkey FAQ — questions about the post-quantum backup key</title>
+<meta name="description" content="Answers about Quellkey: backup keys, security, smart accounts, the alarm, $QUELL and troubleshooting.">
+<meta name="theme-color" content="#eceef0">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://quellkey.xyz/faq.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quellkey">
+<meta property="og:url" content="https://quellkey.xyz/faq.html">
+<meta property="og:title" content="Quellkey FAQ — questions about the post-quantum backup key">
+<meta property="og:description" content="Answers about Quellkey: backup keys, security, smart accounts, the alarm, $QUELL and troubleshooting.">
+<meta property="og:image" content="https://quellkey.xyz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quellkey FAQ — questions about the post-quantum backup key">
+<meta name="twitter:description" content="Answers about Quellkey: backup keys, security, smart accounts, the alarm, $QUELL and troubleshooting.">
+<meta name="twitter:image" content="https://quellkey.xyz/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+/* header nav (shared pattern with docs.html) */
+.nav .links{gap:24px}
+.nav .links a[aria-current]{color:var(--ink);font-weight:600}
+@media (max-width:1100px){.nav .links{display:none}}
+@media (max-width:640px){.nav .soc{display:none}}
+
+/* page */
+.faq{padding:128px 0 96px}
+.faq .wrap{max-width:880px}
+.faq h1{font-weight:600;font-size:clamp(36px,4.4vw,56px);line-height:1.04;letter-spacing:-.04em;margin-top:16px}
+.faq h1 span{color:var(--ink-3)}
+.faq .intro{color:var(--ink-2);font-size:18px;line-height:1.6;margin-top:20px;max-width:640px}
+.fsearch{position:sticky;top:84px;z-index:5;margin-top:32px;display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 20px;background:#fff;border:1px solid var(--line);border-radius:99px;box-shadow:var(--sh)}
+.fsearch:focus-within{border-color:var(--em);box-shadow:0 0 0 4px rgba(16,185,129,.14),var(--sh)}
+.fsearch svg{width:18px;height:18px;color:var(--ink-3);flex:none}
+.fsearch input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px}
+.fsearch input::placeholder{color:var(--ink-3)}
+.fsearch .count{font:500 11px var(--mono);letter-spacing:.06em;color:var(--ink-3);white-space:nowrap;padding:0 12px}
+.fcats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.fcats a{height:32px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.6);font:500 12px var(--mono);color:var(--ink-2)}
+.fcats a:hover{color:var(--ink);border-color:var(--ink-3)}
+.fgroup{margin-top:56px;scroll-margin-top:160px}
+.fgroup h2{font-weight:600;font-size:24px;letter-spacing:-.03em;display:flex;align-items:center;gap:12px}
+.fgroup h2 small{font:500 11px var(--mono);color:var(--ink-3);letter-spacing:.08em}
+.qa{margin-top:12px;background:#fff;border:1px solid var(--line-2);border-radius:var(--r-m);box-shadow:var(--sh);transition:border-color .2s}
+.qa[open]{border-color:var(--line)}
+.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;font-weight:600;font-size:16px;letter-spacing:-.01em;line-height:1.4}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg-2);border:1px solid var(--line-2);font:500 16px/1 var(--mono);color:var(--ink-2);transition:transform .25s var(--ease)}
+.qa[open] summary::after{transform:rotate(45deg);color:var(--ink)}
+.qa summary:focus-visible{outline:2px solid var(--em);outline-offset:2px;border-radius:var(--r-m)}
+.qa .a{padding:0 22px 20px;color:var(--ink-2);font-size:15px;line-height:1.7}
+.qa .a p+p,.qa .a p+ul,.qa .a ul+p{margin-top:10px}
+.qa .a ul{padding-left:20px}
+.qa .a li{margin-top:4px}
+.qa .a b{color:var(--ink);font-weight:600}
+.qa .a a{color:var(--em-d);border-bottom:1px solid rgba(4,120,87,.25)}
+.qa .a code{font:500 12.5px var(--mono);background:var(--bg-2);border:1px solid var(--line-2);border-radius:6px;padding:1px 6px;color:var(--ink);word-break:break-word}
+.qa mark{background:var(--em-l);color:inherit;border-radius:3px;padding:0 1px}
+.empty{margin-top:40px;padding:32px;text-align:center;color:var(--ink-2);border:1px dashed var(--line);border-radius:var(--r-m)}
+.more{margin-top:64px;padding:32px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.more h3{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.more p{color:var(--ink-2);font-size:15px;margin-top:4px}
+.more .row{display:flex;gap:8px;flex-wrap:wrap}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px;color:var(--ink-2)}
+.foot-links a:hover{color:var(--ink)}
+footer .base{margin-top:32px}
+@media (max-width:640px){
+  .faq{padding-top:104px}
+  .fsearch{top:76px;height:52px}
+  .fsearch .count{display:none}
+  .qa summary{padding:16px 18px;font-size:15px}
+  .qa .a{padding:0 18px 18px}
+}
+</style>
+</head>
+<body>
+<header class="nav solid">
+  <div class="wrap">
+    <a class="logo" href="index.html"><svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><defs><radialGradient id="qk0b" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".35" stop-color="#34d399"/><stop offset=".75" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient><radialGradient id="qk0c" cx=".36" cy=".3" r=".82"><stop offset="0" stop-color="#ecfdf5"/><stop offset=".3" stop-color="#34d399"/><stop offset=".72" stop-color="#059669"/><stop offset="1" stop-color="#065f46"/></radialGradient></defs><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><ellipse cx="14" cy="14" rx="11.8" ry="4.3" transform="rotate(-28 14 14)" fill="none" stroke="#111418" stroke-opacity="0.38" stroke-width="0.95"/><circle cx="16.12" cy="21.92" r="0.85" fill="url(#qk0b)"/><circle cx="12.58" cy="22.08" r="0.92" fill="url(#qk0b)"/><circle cx="9.3" cy="20.72" r="0.99" fill="url(#qk0b)"/><circle cx="6.9" cy="18.1" r="1.06" fill="url(#qk0b)"/><circle cx="5.83" cy="14.71" r="1.12" fill="url(#qk0b)"/><circle cx="6.29" cy="11.2" r="1.19" fill="url(#qk0b)"/><circle cx="8.2" cy="8.2" r="1.25" fill="url(#qk0b)"/><circle cx="11.2" cy="6.29" r="1.32" fill="url(#qk0b)"/><circle cx="14.71" cy="5.83" r="1.39" fill="url(#qk0b)"/><circle cx="18.1" cy="6.9" r="1.45" fill="url(#qk0b)"/><circle cx="20.72" cy="9.3" r="1.52" fill="url(#qk0b)"/><circle cx="22.08" cy="12.58" r="1.58" fill="url(#qk0b)"/><circle cx="21.92" cy="16.12" r="1.65" fill="url(#qk0b)"/><circle cx="21.9" cy="21.9" r="2.4" fill="url(#qk0c)"/><circle cx="14" cy="14" r="3.55" fill="url(#qk0c)"/></svg>Quellkey</a>
+    <nav class="links" aria-label="Main"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html" aria-current="page">FAQ</a></nav>
+    <div class="right">
+      <a class="soc" href="https://x.com/Quellkey" target="_blank" rel="noopener" aria-label="Quellkey on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.73H5.58l11.09 14.44Z"/></svg></a><a class="soc" href="https://t.me/quellkey" target="_blank" rel="noopener" aria-label="Quellkey on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a>
+      <a class="btn btn-ink" href="app.html">Launch app</a>
+      <details class="mmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m1" fill="currentColor" d="M4 7h16v2H4zm0 4h16v2H4zm0 4h16v2H4z"/></svg></summary><div class="mmenu-list"><a href="index.html">Product</a><a href="dashboard.html">Dashboard</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="security.html">Security</a><a href="roadmap.html">Roadmap</a><a href="token.html">$QUELL</a><a href="faq.html" aria-current="page">FAQ</a><span class="sep"></span><div class="soc2"><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X · @Quellkey</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></div></div></details><script>document.addEventListener("click",function(e){document.querySelectorAll("details.mmenu[open]").forEach(function(d){if(!d.contains(e.target))d.open=false})});</script>
+    </div>
+  </div>
+</header>
+<main class="faq">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>FAQ</span>
+    <h1>Questions, answered. <span>Including the uncomfortable ones.</span></h1>
+    <p class="intro">Short answers about Quellkey. For the full picture, read the <a href="docs.html" style="color:var(--em-d)">docs</a>.</p>
+
+    <label class="fsearch" for="fq">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3a7 7 0 0 1 5.6 11.2l5.1 5.1-1.4 1.4-5.1-5.1A7 7 0 1 1 10 3Zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg>
+      <input id="fq" type="search" placeholder="Search questions, e.g. seed, Kernel, bounty" autocomplete="off" spellcheck="false" aria-label="Search the FAQ">
+      <span class="count" id="fcount" aria-live="polite"></span>
+    </label>
+    <nav class="fcats" aria-label="Categories"><a href="#basics">Basics</a><a href="#security">Security</a><a href="#smart-accounts">Smart accounts</a><a href="#alarm">Alarm</a><a href="#quell">$QUELL</a><a href="#troubleshooting">Troubleshooting</a></nav>
+
+    <!-- ============================================================ BASICS -->
+    <section class="fgroup" id="basics">
+      <h2>Basics <small></small></h2>
+      <details class="qa"><summary>What is Quellkey?</summary><div class="a">
+        <p>A post-quantum backup key for wallets on Robinhood Chain. You commit the hash of a hash-based (WOTS+) key onchain today. If a public alarm shows that elliptic-curve keys are falling, protected smart accounts switch to that backup key and their old ECDSA key stops working.</p>
+        <p>It is three immutable contracts (Alarm, Registry, VaultValidator) and a static web app.</p>
+      </div></details>
+      <details class="qa"><summary>What is Q-Day, and why should I care now?</summary><div class="a">
+        <p>Q-Day is the day a quantum computer can turn a public key into its private key. Every wallet that has sent a transaction has already published its public key. After Q-Day a thief's signature would look exactly like yours, so only a commitment made beforehand can prove which key was the real backup.</p>
+        <p>Nobody knows the date. Committing is cheap now and impossible after the alarm trips, because the Registry closes.</p>
+      </div></details>
+      <details class="qa"><summary>Do I need a smart account?</summary><div class="a">
+        <p>For a dated commitment, no: any wallet can commit a key hash to the Registry. For actual protection, yes. No contract can switch off an ordinary wallet's (EOA's) key, so only an ERC-7579 smart account with the Vault validator installed can be flipped to the backup key.</p>
+      </div></details>
+      <details class="qa"><summary>How do I get started?</summary><div class="a">
+        <p>Open the <a href="app.html">app</a>:</p>
+        <ul>
+          <li><b>Scan</b> any address to see where it stands (no wallet needed).</li>
+          <li><b>Back up:</b> generate a seed, write down its 8 groups, prove you saved them, commit.</li>
+          <li><b>Protect:</b> on a smart account, install the vault and remove every other validator.</li>
+        </ul>
+        <p>Step by step: <a href="docs.html#quickstart">Quick start</a>.</p>
+      </div></details>
+      <details class="qa"><summary>Is the Quellkey seed the same as my wallet's seed phrase?</summary><div class="a">
+        <p>No. It is 32 bytes of fresh randomness made in your browser, shown as 8 groups of 8 hex characters. It is never derived from your wallet key and never sent anywhere. Only the hash of a public key derived from it goes onchain.</p>
+      </div></details>
+      <details class="qa"><summary>What does it cost?</summary><div class="a">
+        <p>The contracts take no fee; you pay network gas. Committing is one transaction. Deploying a smart account and setting its key measured about 430k gas. After a flip, each operation costs more (about 250k gas on the reference account) because of the 2,176-byte one-time signature.</p>
+      </div></details>
+    </section>
+
+    <!-- ============================================================ SECURITY -->
+    <section class="fgroup" id="security">
+      <h2>Security <small></small></h2>
+      <details class="qa"><summary>Is Quellkey audited?</summary><div class="a">
+        <p><b>No.</b> The contracts have not been audited by an external firm. They went through an internal security review by the people who wrote them (line-by-line reading, Slither, unit and randomised tests, end-to-end runs on the real ERC-4337 EntryPoint), and that is not a substitute for an audit. Treat v1 as experimental and only commit what you can afford to get wrong. Summary: <a href="docs.html#security">Security review</a>.</p>
+      </div></details>
+      <details class="qa"><summary>Can the team change the contracts, pause them, or trip the alarm?</summary><div class="a">
+        <p>No. The contracts are immutable: no owner, no admin, no upgrade, no pause, no withdrawal. The alarm has no guardian; that role is the burn address <code>0x…dEaD</code>, so only a solved bounty, checked by the contract itself, can raise the flag, and nothing can lower it.</p>
+      </div></details>
+      <details class="qa"><summary>What happens if I lose my seed?</summary><div class="a">
+        <p>Before the flip you can replace it: the account calls <code>resetBackupKey</code> with a new key hash. After the flip the seed is the only thing that controls the account, and nobody can recover it. That is why the app makes you prove your backup before you commit.</p>
+      </div></details>
+      <details class="qa"><summary>Can anyone see my seed?</summary><div class="a">
+        <p>No. It is generated and used in your browser and never sent anywhere; only a hash goes onchain. The team will never DM you first and will never ask for a seed. Anyone who asks for it is a scammer.</p>
+      </div></details>
+      <details class="qa"><summary>Why is WOTS+ considered quantum-safe?</summary><div class="a">
+        <p>It is built only on <code>keccak256</code>; there is no curve to attack. Quantum computers are expected to weaken hash functions (roughly halving their security level) but not break them the way Shor's algorithm breaks curve keys.</p>
+      </div></details>
+      <details class="qa"><summary>Why can each key sign only once?</summary><div class="a">
+        <p>WOTS+ is a one-time scheme: two signatures with the same key over different messages can let anyone who saw both forge a third. So every post-flip signature names the next key, and the vault rotates to it. The app refuses to sign two different operations with the same key index in the same browser.</p>
+      </div></details>
+      <details class="qa"><summary>What if curve keys are broken quietly and nobody claims a bounty?</summary><div class="a">
+        <p>Then nothing would trip the alarm early. That is the honest trade-off of having no guardian. The bounties exist to make claiming the better deal, and anyone can add to them. You can also flip your own account at any time without waiting for the alarm.</p>
+      </div></details>
+    </section>
+
+    <!-- ============================================================ SMART ACCOUNTS -->
+    <section class="fgroup" id="smart-accounts">
+      <h2>Smart accounts <small></small></h2>
+      <details class="qa"><summary>Which smart accounts are supported?</summary><div class="a">
+        <p>Any ERC-7579 account can install the vault as a validator (module type 1). Tested onchain on Robinhood testnet against the real EntryPoint v0.7:</p>
+        <ul>
+          <li>the ERC-7579 reference account;</li>
+          <li>ZeroDev Kernel v3.0 and v3.1, with Quellkey as the root validator.</li>
+        </ul>
+        <p>Nexus is not yet tested onchain. Safe is not supported.</p>
+      </div></details>
+      <details class="qa"><summary>Why not Safe?</summary><div class="a">
+        <p>Safe owners can sign <code>execTransaction</code> directly, outside ERC-4337. That path never reaches the vault, so a quantum attacker with the owners' ECDSA keys could still move funds. Quellkey cannot close it.</p>
+      </div></details>
+      <details class="qa"><summary>Do I really have to remove my other validators?</summary><div class="a">
+        <p>Yes. Quellkey guards only what it validates. An ECDSA validator left installed stays breakable, and an executor module with its own sign-in is another way in. After installing, Quellkey must be the only way into the account.</p>
+      </div></details>
+      <details class="qa"><summary>Can I install the vault when the account is created?</summary><div class="a">
+        <p>Yes. Install it with an empty key (<code>pqKeyHash = 0</code>), then have the account call <code>resetBackupKey(hash)</code> in its first operation, batched with the deploy. An account without a key keeps using ECDSA and is never flipped. See <a href="docs.html#guide-sa">the guide</a>.</p>
+      </div></details>
+      <details class="qa"><summary>What stops working after my account flips?</summary><div class="a">
+        <ul>
+          <li>The ECDSA owner key: the vault rejects it.</li>
+          <li>Off-chain signatures: ERC-1271 always returns invalid, so permits (including Permit2), off-chain orders and sign-in with the account stop working.</li>
+          <li>Changing the owner or the backup key: both revert after the flip.</li>
+        </ul>
+        <p>Every operation then needs a 2,176-byte one-time signature and a verification gas limit of at least 350k.</p>
+      </div></details>
+      <details class="qa"><summary>How do I move funds after a flip?</summary><div class="a">
+        <p>Use the <a href="app.html#vault">Rescue</a> panel. With only your seed it builds the operation, runs a dry run with a throwaway key, signs once with your real key, and sends it to the EntryPoint from any connected wallet. That wallet pays the gas up front, the account pays it back, and no bundler is needed. Details: <a href="docs.html#rescue">rescue flow</a>.</p>
+      </div></details>
+      <details class="qa"><summary>Can I still add a backup key after the alarm trips?</summary><div class="a">
+        <p>No. The Registry stops accepting writes once the alarm trips, and installing with a key or calling <code>resetBackupKey</code> both write to it. Commit before the alarm.</p>
+      </div></details>
+    </section>
+
+    <!-- ============================================================ ALARM -->
+    <section class="fgroup" id="alarm">
+      <h2>Alarm <small></small></h2>
+      <details class="qa"><summary>How does the alarm work?</summary><div class="a">
+        <p>It holds three discrete-log bounties on curves smaller than the one wallets use: secp160r1 (tier 0), secp192r1 (tier 1) and secp224r1 (tier 2). Whoever finds k with k·G = Q for a tier is paid that tier's bounty, and the contract checks the answer itself. Smaller curves should fall first, so a solved bounty is the warning.</p>
+      </div></details>
+      <details class="qa"><summary>What exactly trips it?</summary><div class="a">
+        <p>A successful claim at the threshold tier or above. On mainnet the threshold is tier 1, so solving secp192r1 or secp224r1 trips the alarm. Solving secp160r1 pays its bounty but does not trip it. Once tripped, the flag can never be reset.</p>
+      </div></details>
+      <details class="qa"><summary>How do I claim a bounty?</summary><div class="a">
+        <p>Two transactions, both in the app's <a href="app.html#alarm">Alarm</a> tab:</p>
+        <ul>
+          <li><b>Commit</b> <code>keccak256(k ‖ your address ‖ salt)</code>. Your address is bound in, so a copied answer cannot be redirected.</li>
+          <li>Wait <b>20 blocks</b> (Ethereum L1 block numbers on Robinhood Chain, about 4 minutes), then <b>reveal</b> k. The contract checks k·G = Q and pays you.</li>
+        </ul>
+      </div></details>
+      <details class="qa"><summary>How do I know nobody already knows the answers?</summary><div class="a">
+        <p>The challenge points are hashed onto the curves from a public seed: keccak256 of the hash of Ethereum block 26571878. The Alarm's constructor re-checks the whole derivation, so a planted point would have failed the deploy. Anyone can recompute it. Details: <a href="docs.html#seed">The alarm seed</a>.</p>
+      </div></details>
+      <details class="qa"><summary>Can I add to the bounties?</summary><div class="a">
+        <p>Yes. Anyone can call <code>fund(tier)</code> with ETH, or use <b>Fund a bounty</b> in the app. Bigger bounties make the alarm more credible. Funds can only leave a tier as its bounty, paid to whoever solves it.</p>
+      </div></details>
+      <details class="qa"><summary>What happens when the alarm trips?</summary><div class="a">
+        <ul>
+          <li>The Registry closes for new entries.</li>
+          <li>Anyone may flip any installed account that has a backup key. The keeper does it in batches with <code>flipForMany</code>, and anyone can run a backup keeper.</li>
+          <li>Flipped accounts accept only one-time signatures from then on.</li>
+        </ul>
+      </div></details>
+    </section>
+
+    <!-- ============================================================ QUELL -->
+    <section class="fgroup" id="quell">
+      <h2>$QUELL <small></small></h2>
+      <details class="qa"><summary>What is $QUELL?</summary><div class="a">
+        <p>The Quellkey community token, launched on <a href="https://ponsfamily.com" target="_blank" rel="noopener">Pons</a>. More on the <a href="token.html">$QUELL page</a>. Nothing here is a promise about price or returns. Not financial advice.</p>
+      </div></details>
+      <details class="qa"><summary>Where do I find the official contract address?</summary><div class="a">
+        <p>Only from <a href="https://x.com/Quellkey" target="_blank" rel="noopener">@Quellkey</a> on X and on this site. No other address is official. Check any address you are given against both.</p>
+      </div></details>
+      <details class="qa"><summary>Does $QUELL affect the security of my backup key?</summary><div class="a">
+        <p><b>No.</b> The token has no role in the contracts' security. The Alarm, Registry and VaultValidator do not reference any token, and holding $QUELL changes nothing about how an account is protected. You do not need it to use Quellkey: scanning, committing, installing the vault, flipping, rescuing and claiming bounties only need ETH for gas.</p>
+      </div></details>
+    </section>
+
+    <!-- ============================================================ TROUBLESHOOTING -->
+    <section class="fgroup" id="troubleshooting">
+      <h2>Troubleshooting <small></small></h2>
+      <details class="qa"><summary>“Connect the wallet that matches the account above.”</summary><div class="a">
+        <p>The Registry records an entry for the address that sends the transaction. Connect the wallet whose address is in the account field, or change the field. For a smart account, choose <b>Smart account (ERC-7579)</b> instead and install the module from the account.</p>
+      </div></details>
+      <details class="qa"><summary>The app shows “offline” or reads fail.</summary><div class="a">
+        <p>Some internet providers block the Robinhood Chain RPC hostname. The site tries the public RPC first and then falls back to its own relay. If reads still fail, try another network connection, then reload.</p>
+      </div></details>
+      <details class="qa"><summary>Flipping fails with NotAuthorized, NoBackupKey or NotInstalled.</summary><div class="a">
+        <ul>
+          <li><code>NotAuthorized</code>: before the alarm trips, only the account's ECDSA owner may call <code>flipFor</code>.</li>
+          <li><code>NoBackupKey</code>: the account has no key yet; set one with <code>resetBackupKey</code>. A keyless account is never flipped.</li>
+          <li><code>NotInstalled</code> / <code>AlreadyFlipped</code>: check the account in the Vault tab.</li>
+        </ul>
+      </div></details>
+      <details class="qa"><summary>The rescue dry run fails with AA23 or AA24.</summary><div class="a">
+        <p>The account did not accept the signature, usually because the <b>Account type</b> is wrong: it decides how the nonce selects the validator. For Kernel v3 with Quellkey as root validator choose <b>Kernel</b> (nonce key 0); for the ERC-7579 reference account choose the reference option. Your real key has not signed anything at this point.</p>
+      </div></details>
+      <details class="qa"><summary>“Key index already signed a different operation.”</summary><div class="a">
+        <p>This browser already signed another operation with that key index. Signing a second, different one could let anyone who saw both forge a third, so the app refuses. Re-send the saved operation instead (the Rescue panel offers it automatically). If you are sure the earlier signature never left your device, see the <a href="docs.html#guide-sign">signing guide</a> first.</p>
+      </div></details>
+      <details class="qa"><summary>“This seed does not match key index N of this account.”</summary><div class="a">
+        <p>Either the seed is wrong, or it belongs to another account, chain or vault deployment: keys are bound to all of them. Check that you used the seed you saved for this exact account. If the backup key was reset, only the newest seed works.</p>
+      </div></details>
+    </section>
+
+    <div class="empty" id="fempty" hidden>No question matches that search. Try another word, or read the <a href="docs.html" style="color:var(--em-d)">docs</a>.</div>
+
+    <div class="card more">
+      <div><h3>Still stuck?</h3><p>Ask on Telegram. We never DM first and never ask for a seed.</p></div>
+      <div class="row"><a class="btn btn-line" href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a><a class="btn btn-ink" href="docs.html">Read the docs</a></div>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap"><nav class="foot-links" aria-label="Footer"><a href="index.html">Product</a><a href="app.html">App</a><a href="docs.html">Docs</a><a href="faq.html">FAQ</a><a href="token.html">$QUELL</a><a href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener">Explorer</a><a href="https://x.com/Quellkey" target="_blank" rel="noopener">X</a><a href="https://t.me/quellkey" target="_blank" rel="noopener">Telegram</a></nav><div class="base"><span>Robinhood Chain · 4663</span><span>Unaudited. Not financial advice.</span></div></div></footer>
+<script>
+(function () {
+  var input = document.getElementById("fq"), count = document.getElementById("fcount"), empty = document.getElementById("fempty");
+  var groups = Array.prototype.slice.call(document.querySelectorAll(".fgroup"));
+  var items = Array.prototype.slice.call(document.querySelectorAll(".qa"));
+  var total = items.length;
+  items.forEach(function (d) { d._text = d.textContent.toLowerCase().replace(/\s+/g, " "); d._sum = d.querySelector("summary"); d._label = d._sum.textContent; });
+  groups.forEach(function (g) { g.querySelector("h2 small").textContent = g.querySelectorAll(".qa").length; });
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function run() {
+    var q = input.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean), shown = 0;
+    items.forEach(function (d) {
+      var hit = words.every(function (w) { return d._text.indexOf(w) !== -1; });
+      d.hidden = !hit;
+      if (hit) shown++;
+      if (words.length && hit) {
+        var re = new RegExp("(" + words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "gi");
+        d._sum.innerHTML = d._label.split(re).map(function (part, i) { return i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part); }).join("");
+      } else d._sum.textContent = d._label;
+    });
+    groups.forEach(function (g) { g.hidden = !g.querySelector(".qa:not([hidden])"); });
+    empty.hidden = shown !== 0;
+    count.textContent = words.length ? shown + " / " + total : total + " questions";
+  }
+  input.addEventListener("input", run);
+  input.addEventListener("keydown", function (e) { if (e.key === "Escape") { input.value = ""; run(); } });
+  run();
+})();
+</script>
+</body>
+</html>

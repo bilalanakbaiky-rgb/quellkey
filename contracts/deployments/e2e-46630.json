@@ -1,0 +1,22 @@
+{
+  "note": "TESTNET E2E ONLY. Separate contract set; the seed controls testnet dust.",
+  "chainId": 46630,
+  "contracts": {
+    "alarm": "0xC553baf37C5831dA11DB0C3D4ADbf3C3d2B3c209",
+    "registry": "0xaBd4C42C6D29bC89473cAE72C8152C438032d83E",
+    "vault": "0xdaBd7B83FcE3e3ce5D05c4f6cB353346671DdC6E",
+    "msaImpl": "0xd38a1EEb14e3b81E9a7b727d09934e938dDF86F9",
+    "factory": "0xd8bf83e529667D33f3B99171F7444B014Eb862fe",
+    "bootstrap": "0xC80A4Bbde13b76B21a8e6E0cfB4625081e9181b8"
+  },
+  "account": "0x58cDBe26D8C5c9E1208B36dd26aE57008D392099",
+  "owner": "0x69FF3Bc9ad63b6e7Ee0AEF4B5bF65DA38304b950",
+  "txs": {
+    "deploy": "0x0bd697a612ef11c16be69b59809a5dbf287cbf1e3f4ecb147c1796cc68db0133",
+    "ecdsa": "0x423ba697c125dc845dda6a28964150657f1c61b04c76515511b47d6d4f58013d",
+    "flip": "0x0defad50d67e966582069f5b6c30711e74260272e6d8a0f23325a3bede874b69",
+    "wots0": "0x8ae27e0f20f59a67d76ee80a95e8267478c8593742922c73ca2d7fbec09aafdb",
+    "wots1": "0x5b5ad5919c3da5680e8b177b9390e58fb9555d5f9cc3a9363e9b2634406f3791"
+  },
+  "keyIndex": 2
+}
