@@ -50,7 +50,7 @@ export const DEPLOYED = !!(NET.contracts.alarm && NET.contracts.registry && NET.
 
 // Token shown in the hero CA box. Set `ca` to the contract address once $QUELL is live; null shows "Coming soon".
 // A static `ca` here wins; otherwise the site reads it from Supabase (table site_config, key token_ca).
-export const TOKEN = { ticker: "$QUELL", ca: null };
+export const TOKEN = { ticker: "$QUELL", ca: "0x36ed082344579330Da4E4Ee6218257Cb3F782f74" };
 
 // Supabase project that holds site_config (see supabase/site_config.sql). Both values are public by design:
 // the anon / publishable key can only read what Row Level Security allows. Leave url empty to turn this off.
